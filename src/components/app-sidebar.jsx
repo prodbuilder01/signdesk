@@ -1,0 +1,162 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BookOpenText, ChevronsUpDown, FileText, KanbanSquare, LayoutDashboard, LogOut, Plus, ReceiptIndianRupee,
+  Settings, Users,
+} from "lucide-react";
+import {
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
+  SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarRail,
+} from "@/components/ui/sidebar";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { logout } from "@/app/actions";
+
+const GROUPS = [
+  {
+    label: "Sell",
+    items: [
+      { href: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
+      { href: "/app/quotes", label: "Quotes", icon: FileText, badge: "openQuotes" },
+      { href: "/app/invoices", label: "Invoices", icon: ReceiptIndianRupee, badge: "unpaid" },
+    ],
+  },
+  {
+    label: "Production",
+    items: [{ href: "/app/jobs", label: "Job board", icon: KanbanSquare, badge: "activeJobs" }],
+  },
+  {
+    label: "Setup",
+    items: [
+      { href: "/app/rate-card", label: "Rate card", icon: BookOpenText },
+      { href: "/app/customers", label: "Customers", icon: Users },
+      { href: "/app/settings", label: "Settings", icon: Settings },
+    ],
+  },
+];
+
+export function AppSidebar({ shop, logo, user, counts, trialDays }) {
+  const path = usePathname();
+  const initials = shop
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <Sidebar collapsible="icon" variant="inset">
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" asChild>
+              <Link href="/app">
+                <div className="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {logo ? <img src={logo} alt="" className="size-full bg-white object-contain" /> : initials}
+                </div>
+                <div className="grid flex-1 text-left leading-tight">
+                  <span className="truncate text-sm font-semibold">{shop}</span>
+                  <span className="truncate text-xs text-muted-foreground">PrintFlow</span>
+                </div>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem className="mt-1">
+            <SidebarMenuButton asChild tooltip="New quote" className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground">
+              <Link href="/app/new?kind=quote">
+                <Plus />
+                <span>New quote</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+
+      <SidebarContent>
+        {GROUPS.map((g) => (
+          <SidebarGroup key={g.label}>
+            <SidebarGroupLabel>{g.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {g.items.map((it) => {
+                  const active = it.exact ? path === it.href : path.startsWith(it.href);
+                  const n = it.badge ? counts[it.badge] : 0;
+                  return (
+                    <SidebarMenuItem key={it.href}>
+                      <SidebarMenuButton asChild isActive={active} tooltip={it.label}>
+                        <Link href={it.href}>
+                          <it.icon />
+                          <span>{it.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                      {n > 0 && <SidebarMenuBadge>{n}</SidebarMenuBadge>}
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
+      </SidebarContent>
+
+      <SidebarFooter>
+        {trialDays != null && (
+          <div className="rounded-lg border bg-background p-3 text-xs group-data-[collapsible=icon]:hidden">
+            <div className="flex items-center justify-between font-medium">
+              <span>Free trial</span>
+              <span className="text-muted-foreground">{trialDays} days left</span>
+            </div>
+            <Progress value={((14 - trialDays) / 14) * 100} className="mt-2 h-1.5" />
+            <Button asChild size="sm" variant="outline" className="mt-2.5 w-full">
+              <Link href="/pricing">Choose a plan</Link>
+            </Button>
+          </div>
+        )}
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuButton size="lg">
+                  <Avatar className="size-8 rounded-lg">
+                    <AvatarFallback className="rounded-lg">{user.name[0]?.toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                  <div className="grid flex-1 text-left text-sm leading-tight">
+                    <span className="truncate font-medium">{user.name}</span>
+                    <span className="truncate text-xs text-muted-foreground">{user.email}</span>
+                  </div>
+                  <ChevronsUpDown className="ml-auto size-4" />
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="start" className="w-56">
+                <DropdownMenuLabel className="font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/app/settings">
+                    <Settings /> Shop settings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/onboarding?step=1">
+                    <BookOpenText /> Re-run setup
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => logout()}>
+                  <LogOut /> Log out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  );
+}
