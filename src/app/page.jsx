@@ -232,8 +232,7 @@ export default function Home() {
 
       {/* STATEMENT */}
       <Statement
-        lead="A calculator, a rate diary, and remembering who's a dealer. That's how most print shops still quote."
-        punch="Time to change that."
+        lead="A calculator, a rate diary, and remembering who's a dealer. That's how most print shops still quote. Time to change that."
         note={
           <div className="flex gap-4">
             <Quote className="mt-0.5 size-5 shrink-0 text-[#002FFF]" strokeWidth={1.75} aria-hidden />
