@@ -139,7 +139,7 @@ export function HeroExpand({ backdrop, caption, children }) {
       <div
         className="absolute inset-0 bg-[#0B0B0B] will-change-[clip-path]"
         style={{
-          clipPath: `inset(calc((1 - ${e}) * 8%) calc((1 - ${e}) * max(20px, (100vw - 1180px) / 2)) calc((1 - ${e}) * 6%) round calc((1 - ${e}) * 12px))`,
+          clipPath: `inset(calc((1 - ${e}) * 8%) calc((1 - ${e}) * max(20px, (100vw - 1320px) / 2)) calc((1 - ${e}) * 6%) round calc((1 - ${e}) * 12px))`,
         }}
       >
         <div className="absolute inset-0 will-change-transform" style={{ transform: `scale(calc(1.06 - ${e} * 0.06))` }}>
@@ -154,7 +154,7 @@ export function HeroExpand({ backdrop, caption, children }) {
             opacity: `calc(1 - ${seg(0.52, 0.72)})`,
           }}
         >
-          <div className="w-full max-w-[1100px]">{children}</div>
+          <div className="w-full max-w-[1240px]">{children}</div>
         </div>
 
         {/* caption fades in once the card is full screen */}

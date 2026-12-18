@@ -67,7 +67,7 @@ const LINES = [
 
 function Dashboard() {
   return (
-    <div className="absolute top-[52px] left-[60px] flex h-[560px] w-[960px] flex-col overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#171717]/95 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.75)] backdrop-blur-xl">
+    <div className="absolute top-[40px] left-[16px] flex h-[580px] w-[960px] flex-col overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#171717]/95 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.75)] backdrop-blur-xl">
       <WindowBar title="PrintFlow" />
       <div className="flex min-h-0 flex-1">
         {/* jobs list */}
@@ -179,37 +179,38 @@ function Dashboard() {
 }
 
 const COLS = [
-  ["New", ["Menu board — Hotel Taj Deccan"]],
-  ["Design", ["Standee ×4 — Vijaya Diagnostics"]],
-  ["Printing", ["Flex 10×4 ft — Ravi Ads", "Sunboard ×20 — Apollo"]],
-  ["Ready", ["Vinyl wrap — Zoom Cabs"]],
+  ["New", [["Menu board", "Hotel Taj Deccan", "₹2,150"], ["Glow sign 6×3", "Green Bawarchi", "₹8,400"]]],
+  ["Design", [["Standee ×4", "Vijaya Diagnostics", "₹3,600"]]],
+  ["Printing", [["Flex 10×4 ft", "Ravi Ads", "₹427"], ["Sunboard ×20", "Apollo Clinic", "₹6,960"]]],
+  ["Ready", [["Vinyl wrap", "Zoom Cabs", "₹4,200"], ["ACP letters", "Cafe Bloom", "₹12,500"]]],
 ];
 
 function JobBoard() {
   return (
-    <div className="absolute top-[350px] left-[700px] h-[310px] w-[480px] overflow-hidden rounded-[12px] border border-white/[0.1] bg-[#121212]/95 shadow-[0_30px_80px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl">
+    <div className="absolute top-[318px] left-[676px] w-[516px] pb-1 overflow-hidden rounded-[14px] border border-white/[0.1] bg-[#121212]/95 shadow-[0_30px_80px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl">
       <WindowBar title="Job board" right="Today" />
-      <div className="grid grid-cols-4 gap-2 p-3">
+      <div className="grid grid-cols-4 gap-2.5 p-3.5">
         {COLS.map(([c, cards]) => (
           <div key={c}>
-            <p className="px-1 text-[12px] text-white/45">
-              {c} <span className="text-white/25">{cards.length}</span>
+            <p className="px-1 text-[13px] text-white/50">
+              {c} <span className="text-white/30">{cards.length}</span>
             </p>
-            <div className="mt-2 space-y-2">
-              {cards.map((t, i) => {
+            <div className="mt-2.5 space-y-2.5">
+              {cards.map(([job, who, amt], i) => {
                 const dragging = c === "Printing" && i === 0;
                 return (
                   <div
-                    key={t}
+                    key={job}
                     className={cn(
-                      "rounded-[7px] border p-2 text-[12px] leading-[1.35]",
+                      "rounded-[8px] border p-2.5 leading-[1.3]",
                       dragging
-                        ? "translate-x-3 -translate-y-1 rotate-[3deg] border-[#002FFF]/70 bg-[#1B1F33] text-white shadow-[0_12px_30px_-6px_rgba(0,0,0,0.8)]"
-                        : "border-white/[0.07] bg-white/[0.03] text-white/75",
+                        ? "translate-x-3 -translate-y-1 rotate-[3deg] border-[#002FFF]/70 bg-[#1B1F33] shadow-[0_14px_32px_-6px_rgba(0,0,0,0.85)]"
+                        : "border-white/[0.07] bg-white/[0.035]",
                     )}
                   >
-                    {t}
-                    <span className="mt-1.5 block h-1 w-8 rounded-full bg-white/15" />
+                    <p className={cn("text-[13.5px]", dragging ? "text-white" : "text-white/85")}>{job}</p>
+                    <p className="mt-0.5 truncate text-[12px] text-white/45">{who}</p>
+                    <p className="mt-2 font-mono text-[12px] text-white/60 tabular-nums">{amt}</p>
                   </div>
                 );
               })}
@@ -217,7 +218,6 @@ function JobBoard() {
           </div>
         ))}
       </div>
-      <div className="mx-3 mt-1 rounded-[8px] border border-white/80 px-3 py-2.5 font-mono text-[12px] text-white/55">→ Drag a card to move the job</div>
     </div>
   );
 }
