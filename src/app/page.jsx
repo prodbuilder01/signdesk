@@ -240,7 +240,10 @@ export default function Home() {
             <div>
               Billing was the problem we kept putting off. Every quote and invoice meant working it out by hand, and
               that time added up. So I built the tool I wished we had at our own counter.
-              <Mono className="mt-3 block">Founder, PrintFlow · runs a signage shop in India</Mono>
+              <span className="mt-4 block text-[14px] leading-5">
+                <span className="block font-medium text-[#EDEDED]">Nafees</span>
+                <span className="block font-normal text-[#A1A1A1]">Founder, PrintFlow</span>
+              </span>
             </div>
           </div>
         }
