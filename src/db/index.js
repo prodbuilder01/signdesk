@@ -20,6 +20,11 @@ async function create() {
     db = drizzle(sql, { schema });
     exec = (s) => sql.query(s);
   } else {
+    // A serverless host has no persistent disk: refuse to start rather than
+    // silently writing shop data to a folder that disappears.
+    if (process.env.VERCEL) {
+      throw new Error("DATABASE_URL is not set. Add your Neon connection string to the environment variables.");
+    }
     const { PGlite } = await import("@electric-sql/pglite");
     const { drizzle } = await import("drizzle-orm/pglite");
     const dir = process.env.PGLITE_DIR ?? "./.data/pglite";
