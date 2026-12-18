@@ -41,7 +41,7 @@ export function PillButton({ href, children, variant = "accent", size = "md", cl
     lg: "h-11 px-5 text-[14px]",
   };
   const variants = {
-    accent: "bg-[#002FFF] text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,0_8px_24px_-10px_rgba(0,47,255,0.8)] hover:bg-[#1F47FF]",
+    accent: "bg-[#002FFF] text-white hover:bg-[#1F47FF]",
     light: "bg-[#FAFAFA] text-[#0A0A0A] hover:bg-white",
     dark: "bg-[#262626] text-[#EDEDED] hover:bg-[#303030]",
     ghost: "text-[#A1A1A1] hover:bg-white/[0.06] hover:text-[#EDEDED]",

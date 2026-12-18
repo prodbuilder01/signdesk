@@ -127,11 +127,7 @@ export default function Home() {
       {/* HERO */}
       <section className={cn(WRAP, "relative z-10 pt-16 pb-6 sm:pt-24")}>
         <div className="max-w-[640px]">
-          <p style={{ "--rv-delay": "0ms" }} className={cn("pf-rise", "mb-6 inline-flex items-center gap-2 rounded-full border border-[#002FFF]/40 bg-[#002FFF]/10 py-1 pr-3 pl-2 text-[12px] text-[#B5C3FF]")}>
-            <span className="size-1.5 rounded-full bg-[#002FFF] shadow-[0_0_8px_#2F57FF]" aria-hidden />
-            Built by a print shop, for print shops
-          </p>
-          <h1 style={{ "--rv-delay": "80ms" }} className={cn("pf-rise text-[36px] leading-[1.1] font-normal tracking-[-0.025em] sm:text-[52px]", INK)}>
+          <h1 style={{ "--rv-delay": "0ms" }} className={cn("pf-rise text-[36px] leading-[1.1] font-normal tracking-[-0.025em] sm:text-[52px]", INK)}>
             Quote any signage job <br className="hidden sm:block" />
             in <span className="text-[#8FA3FF]">30 seconds.</span>
           </h1>

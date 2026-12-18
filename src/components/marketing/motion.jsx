@@ -227,7 +227,7 @@ export function HorizontalGallery({ header, children }) {
         </div>
         {h && (
           <div className="mx-auto mt-10 h-px w-full max-w-[1080px] bg-white/[0.08]" aria-hidden>
-            <div className="h-px origin-left bg-[#002FFF] shadow-[0_0_12px_#002FFF]" style={{ transform: "scaleX(var(--p, 0))" }} />
+            <div className="h-px origin-left bg-[#002FFF]" style={{ transform: "scaleX(var(--p, 0))" }} />
           </div>
         )}
       </div>

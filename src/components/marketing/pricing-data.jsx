@@ -60,7 +60,7 @@ export function PlanCards() {
           key={p.name}
           className={cn(
             "relative flex flex-col overflow-hidden rounded-[14px] border bg-[#121212]",
-            p.highlighted ? "border-[#002FFF] shadow-[0_0_0_1px_#002FFF,0_30px_80px_-30px_rgba(0,47,255,0.55)]" : "border-white/[0.08]",
+            p.highlighted ? "border-[#002FFF]" : "border-white/[0.08]",
           )}
         >
           <div className="border-b border-white/[0.06] px-10 pt-5 pb-3">
