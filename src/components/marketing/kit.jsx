@@ -31,7 +31,11 @@ export function Eyebrow({ children, className }) {
 export function PillButton({ href, children, variant = "light", size = "md", className, ...rest }) {
   const base =
     "inline-flex items-center justify-center gap-1.5 rounded-[4px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70";
-  const sizes = { sm: "h-8 max-md:h-11 px-3 text-[12px]", md: "h-10 max-md:h-11 px-4 text-[13px]", lg: "h-11 px-5 text-[14px]" };
+  const sizes = {
+    sm: "h-8 max-md:h-11 px-3 text-[12px]",
+    md: "h-10 max-md:h-11 px-4 text-[13px]",
+    lg: "h-11 px-5 text-[14px]",
+  };
   const variants = {
     light: "bg-[#FAFAFA] text-[#0A0A0A] hover:bg-white",
     dark: "bg-[#262626] text-[#EDEDED] hover:bg-[#303030]",
@@ -129,7 +133,13 @@ function IsoGrid() {
     <svg aria-hidden className="absolute inset-0 h-full w-full text-white/[0.05]" preserveAspectRatio="xMidYMid slice">
       <defs>
         <pattern id="iso" width="40" height="23.094" patternUnits="userSpaceOnUse">
-          <path d="M0 11.547 L20 0 L40 11.547 L20 23.094 Z" fill="none" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <path
+            d="M0 11.547 L20 0 L40 11.547 L20 23.094 Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+          />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill="url(#iso)" />
@@ -140,9 +150,18 @@ function IsoGrid() {
 /** Card with an illustration on top and a hairline-separated caption strip below (reference card layout). */
 export function IlloCard({ name, title, children, ratio = "4 / 3", className }) {
   return (
-    <article className={cn("group overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212] transition-colors hover:border-white/[0.16]", className)}>
+    <article
+      className={cn(
+        "group overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212] transition-colors hover:border-white/[0.16]",
+        className,
+      )}
+    >
       <div className="px-6 pt-6 pb-4">
-        <Illo name={name} ratio={ratio} className="transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" />
+        <Illo
+          name={name}
+          ratio={ratio}
+          className="transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
+        />
       </div>
       <div className="border-t border-white/[0.06] px-5 py-4">
         <h3 className={cn("text-[15px] font-medium tracking-[-0.01em]", INK)}>{title}</h3>
@@ -155,7 +174,12 @@ export function IlloCard({ name, title, children, ratio = "4 / 3", className }) 
 /** App-window frame (traffic lights + centred title), used around showcase content. */
 export function WindowFrame({ title = BRAND, children, className }) {
   return (
-    <div className={cn("overflow-hidden rounded-[12px] border border-white/[0.1] bg-[#0B0B0B] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]", className)}>
+    <div
+      className={cn(
+        "overflow-hidden rounded-[12px] border border-white/[0.1] bg-[#0B0B0B] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]",
+        className,
+      )}
+    >
       <div className="relative flex h-9 items-center border-b border-white/[0.06] px-3">
         <span className="flex gap-1.5" aria-hidden>
           <i className="size-2.5 rounded-full bg-[#FF5F57]" />
@@ -216,14 +240,16 @@ export function Painting({ className }) {
           }}
         />
       )}
-      {/* canvas grain */}
-      <svg className="absolute inset-0 h-full w-full opacity-[0.35] mix-blend-overlay">
-        <filter id="pf-grain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
-          <feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.9 0" />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#pf-grain)" />
-      </svg>
+      {/* canvas grain (stand-in only — a real painting has its own texture) */}
+      {!file && (
+        <svg className="absolute inset-0 h-full w-full opacity-[0.35] mix-blend-overlay">
+          <filter id="pf-grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+            <feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.9 0" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#pf-grain)" />
+        </svg>
+      )}
       {/* soften so the windows read first */}
       <div className="absolute inset-0 bg-black/10" />
     </div>

@@ -151,7 +151,7 @@ export function HeroExpand({ backdrop, caption, children }) {
           className="absolute inset-0 flex items-center justify-center px-4 will-change-transform sm:px-10"
           style={{
             transform: `translateY(calc(${seg(0.55, 1)} * -6%)) scale(calc(0.96 + ${e} * 0.04 - ${seg(0.55, 1)} * 0.08))`,
-            opacity: `calc(1 - ${seg(0.52, 0.72)} * 0.8)`,
+            opacity: `calc(1 - ${seg(0.52, 0.72)})`,
           }}
         >
           <div className="w-full max-w-[1100px]">{children}</div>
