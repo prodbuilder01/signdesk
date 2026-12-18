@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { INK, MUTED, PillButton, marketingFont } from "./kit";
+import { BRAND, INK, MUTED, PillButton } from "./kit";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://printflow.in";
 export const SUPPORT_EMAIL = "support@printflow.in";
@@ -15,37 +15,39 @@ const NAV = [
 
 export function Logo({ className = "" }) {
   return (
-    <Link href="/" className={cn("flex min-h-11 items-center gap-2 font-semibold tracking-[-0.03em]", INK, className)}>
+    <Link href="/" className={cn("flex min-h-11 items-center gap-2 md:min-h-8", INK, className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icon.svg" alt="" width={24} height={24} className="size-6 rounded-md" />
-      <span className="text-[17px]">PrintFlow</span>
+      <img src="/icon.svg" alt="" width={22} height={22} className="size-[22px] rounded-[5px]" />
+      <span className="text-[15px] font-medium tracking-[-0.02em]">{BRAND}</span>
     </Link>
   );
 }
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40">
-      <div className="px-3">
-        <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-4 mt-2 rounded-[20px] bg-[rgba(245,245,245,0.6)] px-4 shadow-[0_1px_2px_rgba(0,0,0,0.1)] backdrop-blur-xl sm:px-5">
-          <div className="flex items-center gap-8">
-            <Logo />
-            <nav className="hidden items-center gap-6 md:flex">
-              {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="text-[15px] font-medium tracking-[-0.02em] text-[#1E1E1E]/70 transition hover:text-[#1E1E1E]">
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <PillButton href="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">
-              Log in
-            </PillButton>
-            <PillButton href="/signup" size="sm">
-              Start free trial
-            </PillButton>
-          </div>
+    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#0E0E0E]/80 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-[1120px] items-center justify-between gap-4 px-5">
+        <div className="flex items-center gap-8">
+          <Logo />
+          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+            {NAV.map((n) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                className="inline-flex h-8 items-center rounded-[4px] px-2.5 text-[12px] text-[#A1A1A1] transition-colors hover:bg-white/[0.05] hover:text-[#EDEDED]"
+              >
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <div className="flex items-center gap-2">
+          <PillButton href="/login" variant="dark" size="sm" className="hidden sm:inline-flex">
+            Log in
+          </PillButton>
+          <PillButton href="/signup" size="sm">
+            Start free trial
+          </PillButton>
         </div>
       </div>
     </header>
@@ -83,24 +85,22 @@ const FOOTER = [
 
 export function SiteFooter() {
   return (
-    <footer className="bg-white">
-      <div className="mx-auto grid max-w-[1040px] gap-10 px-5 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="border-t border-white/[0.06]">
+      <div className="mx-auto grid max-w-[1120px] gap-10 px-5 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-3">
           <Logo />
-          <p className={cn("max-w-xs text-sm leading-5 font-medium tracking-[-0.02em]", MUTED)}>
-            Quoting, GST billing and job tracking for flex, signage and print shops in India.
-          </p>
-          <a href={`mailto:${SUPPORT_EMAIL}`} className={cn("inline-flex min-h-11 items-center text-sm font-medium tracking-[-0.02em] hover:underline md:min-h-0", INK)}>
+          <p className={cn("max-w-xs text-[13px] leading-5", MUTED)}>Quoting, GST billing and job tracking for flex, signage and print shops in India.</p>
+          <a href={`mailto:${SUPPORT_EMAIL}`} className={cn("inline-flex min-h-11 items-center text-[13px] hover:underline md:min-h-0", INK)}>
             {SUPPORT_EMAIL}
           </a>
         </div>
         {FOOTER.map((col) => (
           <div key={col.title}>
-            <h3 className={cn("text-sm font-semibold tracking-[-0.02em]", INK)}>{col.title}</h3>
-            <ul className="mt-3 space-y-2">
+            <h3 className="font-mono text-[12px] text-[#8B8B8B]">{col.title}</h3>
+            <ul className="mt-3 space-y-1">
               {col.links.map(([href, label]) => (
                 <li key={label}>
-                  <Link href={href} className={cn("text-sm font-medium tracking-[-0.02em] transition hover:text-[#1E1E1E]", MUTED)}>
+                  <Link href={href} className="inline-flex min-h-11 items-center text-[13px] text-[#A1A1A1] transition-colors hover:text-[#EDEDED] md:min-h-7">
                     {label}
                   </Link>
                 </li>
@@ -109,9 +109,9 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="mx-auto flex max-w-[1040px] flex-col gap-2 border-t border-black/5 px-5 py-6 text-[13px] font-medium tracking-[-0.02em] text-[#5F6368] sm:flex-row sm:justify-between">
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-2 border-t border-white/[0.06] px-5 py-6 font-mono text-[12px] text-[#8B8B8B] sm:flex-row sm:justify-between">
         <p>
-          © {new Date().getFullYear()} {BUSINESS_NAME}. Made in India for Indian print shops.
+          © {new Date().getFullYear()} {BUSINESS_NAME}
         </p>
         <p>All prices in INR, exclusive of 18% GST.</p>
       </div>
@@ -121,7 +121,7 @@ export function SiteFooter() {
 
 export function MarketingShell({ children }) {
   return (
-    <div className={cn(marketingFont.variable, "theme-light flex min-h-screen flex-col bg-[#F7FAFC] text-[#1E1E1E] antialiased font-sans")}>
+    <div className="flex min-h-screen flex-col bg-[#0E0E0E] font-sans text-[#E4E4E4] antialiased [color-scheme:dark] selection:bg-white/20">
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
@@ -149,11 +149,11 @@ export function CrossIcon({ className = "h-4 w-4" }) {
   );
 }
 
-/** Small blue check circle used in hero/plan lists. */
+/** Hairline check used in lists. */
 export function CheckDot({ className }) {
   return (
-    <span className={cn("inline-flex size-[18px] shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary", className)}>
-      <CheckIcon className="size-3" />
+    <span className={cn("inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] border border-white/15 text-[#EDEDED]", className)}>
+      <CheckIcon className="size-2.5" />
     </span>
   );
 }
@@ -162,9 +162,9 @@ export function LegalPage({ title, updated, children }) {
   return (
     <MarketingShell>
       <article className="mx-auto max-w-3xl px-5 py-14 sm:py-20">
-        <h1 className={cn("text-[32px] leading-10 font-semibold tracking-[-0.03em] sm:text-[40px] sm:leading-[48px]", INK)}>{title}</h1>
-        <p className={cn("mt-2 text-sm font-medium", MUTED)}>Last updated: {updated}</p>
-        <div className="mt-8 space-y-6 rounded-[20px] bg-white p-6 text-[15px] leading-7 text-[#1E1E1E] sm:p-10 [&_a]:text-primary [&_a]:underline [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-[-0.02em] [&_h2]:text-[#1E1E1E] [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1.5">
+        <h1 className={cn("text-[32px] leading-[1.15] font-normal tracking-[-0.02em] sm:text-[40px]", INK)}>{title}</h1>
+        <p className="mt-3 font-mono text-[12px] text-[#8B8B8B]">Last updated: {updated}</p>
+        <div className="mt-10 space-y-6 text-[15px] leading-7 text-[#A1A1A1] [&_a]:text-[#EDEDED] [&_a]:underline [&_h2]:mt-12 [&_h2]:text-xl [&_h2]:font-normal [&_h2]:tracking-[-0.01em] [&_h2]:text-[#EDEDED] [&_li]:ml-5 [&_li]:list-disc [&_strong]:font-medium [&_strong]:text-[#EDEDED] [&_ul]:space-y-1.5">
           {children}
         </div>
       </article>

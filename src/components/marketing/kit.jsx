@@ -1,30 +1,41 @@
+import fs from "node:fs";
+import path from "node:path";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-/** Marketing-only typeface, scoped via a CSS variable on the marketing wrapper. */
-/** One typeface across site and app (HIG › Typography: minimize typefaces) — Geist from the root layout. */
-export const marketingFont = { variable: "" };
+/**
+ * Marketing design kit — dark, hairline, editorial (save.design-inspired).
+ * Near-black canvas, light-weight headings, mono labels, 4px-radius buttons,
+ * hairline borders and isometric line illustrations on cards.
+ */
 
-export const INK = "text-[#1E1E1E]";
-export const MUTED = "text-[#5F6368]";
+export const BRAND = "PrintFlow";
 
-/** Small accent pill above headings. */
-export function Eyebrow({ children, className }) {
-  return (
-    <span className={cn("inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-[13px] font-medium tracking-[-0.02em] text-primary", className)}>
-      {children}
-    </span>
-  );
+// Colour tokens (used as Tailwind arbitrary values so the site never depends on the app theme).
+export const INK = "text-[#EDEDED]";
+export const MUTED = "text-[#A1A1A1]";
+export const DIM = "text-[#6E6E6E]";
+export const LINE = "border-white/[0.08]";
+
+/** Mono label, e.g. "Who it's for  6 of 6" or "01". */
+export function Mono({ children, className }) {
+  return <span className={cn("font-mono text-[12px] tracking-normal text-[#8B8B8B]", className)}>{children}</span>;
 }
 
-/** Pill buttons: near-black primary with a hairline ring, ghost secondary, white for dark panels. */
-export function PillButton({ href, children, variant = "dark", size = "md", className, ...rest }) {
-  const base = "inline-flex items-center justify-center gap-1.5 rounded-full font-medium tracking-[-0.02em] transition active:translate-y-px";
-  const sizes = { sm: "h-8 max-md:h-11 px-3.5 text-[13px]", md: "h-10 max-md:h-11 px-5 text-sm", lg: "h-12 px-6 text-[15px]" };
+/** Small top label above a section heading. */
+export function Eyebrow({ children, className }) {
+  return <p className={cn("font-mono text-[12px] tracking-normal text-[#A1A1A1]", className)}>{children}</p>;
+}
+
+/** Buttons: light primary, graphite secondary, text-only ghost. 4px radius like the reference. */
+export function PillButton({ href, children, variant = "light", size = "md", className, ...rest }) {
+  const base =
+    "inline-flex items-center justify-center gap-1.5 rounded-[4px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70";
+  const sizes = { sm: "h-8 max-md:h-11 px-3 text-[12px]", md: "h-10 max-md:h-11 px-4 text-[13px]", lg: "h-11 px-5 text-[14px]" };
   const variants = {
-    dark: "bg-[#0D111B] text-white shadow-[0_0_0_1px_#242628,0_1px_2px_rgba(27,28,29,0.48)] hover:bg-[#1b2030]",
-    ghost: "text-[#1E1E1E]/70 hover:bg-black/[0.04] hover:text-[#1E1E1E]",
-    light: "bg-white text-[#1E1E1E] shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.08)] hover:bg-white/90",
+    light: "bg-[#FAFAFA] text-[#0A0A0A] hover:bg-white",
+    dark: "bg-[#262626] text-[#EDEDED] hover:bg-[#303030]",
+    ghost: "text-[#A1A1A1] hover:bg-white/[0.06] hover:text-[#EDEDED]",
   };
   return (
     <Link href={href} className={cn(base, sizes[size], variants[variant], className)} {...rest}>
@@ -33,117 +44,127 @@ export function PillButton({ href, children, variant = "dark", size = "md", clas
   );
 }
 
-/** Flat #FAFAFA tile — radius 20, no border, no shadow. */
-export function Tile({ className, children, as: As = "div", ...rest }) {
+/** Section heading: light weight, tight tracking, optional mono counter ("6 of 6"). */
+export function SectionTitle({ eyebrow, title, sub, count, center, className, as: H = "h2" }) {
   return (
-    <As className={cn("rounded-[20px] bg-[#FAFAFA] p-6", className)} {...rest}>
-      {children}
-    </As>
-  );
-}
-
-const TONES = {
-  blue: "bg-[#0098F2]/15 text-[#005A9E]",
-  violet: "bg-[#6C55FC]/15 text-[#4B33D6]",
-  pink: "bg-[#F200C9]/12 text-[#C2009F]",
-  green: "bg-emerald-500/15 text-emerald-600",
-  amber: "bg-amber-500/15 text-amber-600",
-  red: "bg-red-500/12 text-red-600",
-};
-
-export function IconTile({ icon: Icon, tone = "blue", className }) {
-  return (
-    <span className={cn("inline-flex size-8 shrink-0 items-center justify-center rounded-[10px]", TONES[tone], className)}>
-      <Icon className="size-4" strokeWidth={2.2} />
-    </span>
+    <div className={cn("max-w-2xl", center && "mx-auto text-center", className)}>
+      {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
+      <H className={cn("text-[28px] leading-[1.15] font-normal tracking-[-0.02em] sm:text-[36px]", INK)}>
+        {title}
+        {count && <Mono className="ml-3 align-middle text-[13px]">{count}</Mono>}
+      </H>
+      {sub && <p className={cn("mt-4 max-w-xl text-[15px] leading-6", center && "mx-auto", MUTED)}>{sub}</p>}
+    </div>
   );
 }
 
 /** Two-tone paragraph: lead in ink, rest muted. */
 export function Two({ a, b, className }) {
   return (
-    <p className={cn("text-base leading-6 font-medium tracking-[-0.02em]", className)}>
+    <p className={cn("text-[14px] leading-[22px]", className)}>
       <span className={INK}>{a}</span> <span className={MUTED}>{b}</span>
     </p>
   );
 }
 
-export function SectionTitle({ eyebrow, title, sub, center, className }) {
+/** Hairline-bordered surface. */
+export function Tile({ className, children, as: As = "div", ...rest }) {
   return (
-    <div className={cn(center && "mx-auto text-center", "max-w-2xl", className)}>
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className={cn("mt-4 text-[28px] leading-9 font-semibold tracking-[-0.03em] sm:text-[32px] sm:leading-10", INK)}>{title}</h2>
-      {sub && <p className={cn("mt-3 text-base leading-6 font-medium tracking-[-0.02em]", MUTED)}>{sub}</p>}
-    </div>
+    <As className={cn("rounded-[12px] border border-white/[0.08] bg-[#121212] p-6", className)} {...rest}>
+      {children}
+    </As>
   );
 }
 
-/** Large sky-gradient showcase panel (CSS-only clouds). */
-export function SkyPanel({ className, children }) {
+/* ---------------- Illustrations ---------------- */
+
+const ILLO_DIR = path.join(process.cwd(), "public", "illustrations");
+
+function hasIllo(name) {
+  try {
+    return fs.existsSync(path.join(ILLO_DIR, `${name}.svg`));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A hairline illustration from /public/illustrations/<name>.svg.
+ * Artwork is drawn grey (#B4B4B4) + one dark accent (#111) on white; `invert` flips it for the dark site
+ * (grey → #4B4B4B, accent → #EEEEEE), which is exactly the dark-mode pairing in the brief.
+ * Until the file exists, a labelled placeholder of the same proportions is shown.
+ */
+export function Illo({ name, ratio = "4 / 3", alt = "", className, priority }) {
+  if (hasIllo(name)) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={`/illustrations/${name}.svg`}
+        alt={alt}
+        loading={priority ? "eager" : "lazy"}
+        className={cn("block h-full w-full object-contain invert", className)}
+        style={{ aspectRatio: ratio }}
+      />
+    );
+  }
   return (
     <div
-      className={cn("relative overflow-hidden rounded-[24px] bg-[#94D1F4]", className)}
-      style={{
-        backgroundImage: [
-          "radial-gradient(60% 45% at 15% 100%, rgba(255,255,255,0.95), rgba(255,255,255,0) 70%)",
-          "radial-gradient(45% 35% at 85% 105%, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%)",
-          "radial-gradient(30% 22% at 55% 108%, rgba(255,255,255,0.85), rgba(255,255,255,0) 70%)",
-          "radial-gradient(35% 25% at 90% 0%, rgba(255,255,255,0.45), rgba(255,255,255,0) 70%)",
-          "linear-gradient(180deg, #7CC4F0 0%, #A9DAF6 60%, #D8EEFB 100%)",
-        ].join(","),
-      }}
+      role={alt ? "img" : undefined}
+      aria-label={alt || undefined}
+      aria-hidden={alt ? undefined : true}
+      className={cn("relative flex w-full items-center justify-center overflow-hidden", className)}
+      style={{ aspectRatio: ratio }}
     >
-      {children}
+      <IsoGrid />
+      <span className="relative rounded-[4px] border border-dashed border-white/15 bg-[#0E0E0E]/80 px-2 py-1 font-mono text-[11px] text-[#8B8B8B]">
+        {name}.svg
+      </span>
     </div>
   );
 }
 
-/* ---------------- Decorative print-shop props (our own, CSS-only) ---------------- */
-
-export function VinylRoll({ className }) {
+/** Faint isometric grid used behind placeholders. */
+function IsoGrid() {
   return (
-    <div aria-hidden="true" className={cn("pointer-events-none select-none", className)}>
-      <div className="relative h-14 w-44 rotate-[-18deg] rounded-full bg-gradient-to-b from-[#f4f4f2] via-[#dcdcd8] to-[#b9b9b4] shadow-[0_18px_30px_-12px_rgba(0,0,0,0.35)]">
-        <div className="absolute top-1/2 -right-1 size-14 -translate-y-1/2 rounded-full bg-gradient-to-br from-[#efefec] to-[#c9c9c4] ring-1 ring-black/5">
-          <div className="absolute inset-[30%] rounded-full bg-[#8a8a86] shadow-inner" />
-        </div>
-        <div className="absolute inset-y-2 left-5 w-16 rounded-full bg-white/50 blur-[2px]" />
+    <svg aria-hidden className="absolute inset-0 h-full w-full text-white/[0.05]" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="iso" width="40" height="23.094" patternUnits="userSpaceOnUse">
+          <path d="M0 11.547 L20 0 L40 11.547 L20 23.094 Z" fill="none" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#iso)" />
+    </svg>
+  );
+}
+
+/** Card with an illustration on top and a hairline-separated caption strip below (reference card layout). */
+export function IlloCard({ name, title, children, ratio = "4 / 3", className }) {
+  return (
+    <article className={cn("group overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212] transition-colors hover:border-white/[0.16]", className)}>
+      <div className="px-6 pt-6 pb-4">
+        <Illo name={name} ratio={ratio} className="transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" />
       </div>
-    </div>
+      <div className="border-t border-white/[0.06] px-5 py-4">
+        <h3 className={cn("text-[15px] font-medium tracking-[-0.01em]", INK)}>{title}</h3>
+        {children && <div className="mt-1.5">{children}</div>}
+      </div>
+    </article>
   );
 }
 
-export function SwatchFan({ className }) {
-  const colors = ["#0098F2", "#F2C94C", "#EB5757", "#27AE60", "#6C55FC"];
+/** App-window frame (traffic lights + centred title), used around showcase content. */
+export function WindowFrame({ title = BRAND, children, className }) {
   return (
-    <div aria-hidden="true" className={cn("pointer-events-none relative h-40 w-28 select-none", className)}>
-      {colors.map((c, i) => (
-        <div
-          key={c}
-          className="absolute bottom-0 left-1/2 h-36 w-9 origin-bottom rounded-[8px] bg-white p-1 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.3)] ring-1 ring-black/5"
-          style={{ transform: `translateX(-50%) rotate(${(i - 2) * 11}deg)` }}
-        >
-          <div className="h-1/2 rounded-[5px]" style={{ background: c }} />
-          <div className="mt-1 h-1.5 w-4 rounded bg-black/10" />
-        </div>
-      ))}
-      <div className="absolute bottom-1 left-1/2 size-3 -translate-x-1/2 rounded-full bg-[#9a9a96] ring-2 ring-white" />
-    </div>
-  );
-}
-
-export function Eyelets({ className }) {
-  return (
-    <div aria-hidden="true" className={cn("pointer-events-none flex gap-2 select-none", className)}>
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className="size-9 rounded-full bg-gradient-to-br from-[#f7e7a8] via-[#d9b54a] to-[#9c7a1c] shadow-[0_6px_12px_-4px_rgba(0,0,0,0.35)]"
-          style={{ transform: `translateY(${i % 2 ? 10 : 0}px) rotate(${i * 25}deg)` }}
-        >
-          <span className="m-[30%] block size-[40%] rounded-full bg-[#F7FAFC] shadow-inner" />
+    <div className={cn("overflow-hidden rounded-[12px] border border-white/[0.1] bg-[#0B0B0B] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]", className)}>
+      <div className="relative flex h-9 items-center border-b border-white/[0.06] px-3">
+        <span className="flex gap-1.5" aria-hidden>
+          <i className="size-2.5 rounded-full bg-[#FF5F57]" />
+          <i className="size-2.5 rounded-full bg-[#FEBC2E]" />
+          <i className="size-2.5 rounded-full bg-[#28C840]" />
         </span>
-      ))}
+        <span className="absolute inset-x-0 text-center text-[12px] text-[#8B8B8B]">{title}</span>
+      </div>
+      {children}
     </div>
   );
 }

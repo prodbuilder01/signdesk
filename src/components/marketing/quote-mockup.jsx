@@ -43,7 +43,7 @@ export function DocCard({ tier = "walkin", number = "QT/26-27/0142", customer = 
         <div>
           <Label>From</Label>
           <div className="mt-1.5 flex items-center gap-1.5">
-            <span className="flex size-5 items-center justify-center rounded-md bg-[#0D111B] text-[8px] font-bold text-white">SF</span>
+            <span aria-hidden className="flex size-5 items-center justify-center rounded-md bg-[#0D111B] text-[8px] font-bold text-white">SF</span>
             <p className="text-[13px] font-semibold tracking-[-0.02em]">Sai Flex &amp; Signs</p>
           </div>
           <p className="mt-0.5 text-xs text-[#5F6368]">Ameerpet, Hyderabad</p>
@@ -95,15 +95,15 @@ export function DocStack({ className }) {
         <DocCard tier="walkin" className="relative z-10 max-w-full lg:-rotate-2" />
 
         {/* Connector: same job, two prices */}
-        <div className="relative z-20 flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1E1E1E] shadow-[0_2px_10px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.06] lg:mx-5 lg:shrink-0">
+        <div className="relative z-20 flex items-center gap-2 rounded-[4px] border border-white/15 bg-[#0E0E0E] px-3 py-1.5 font-mono text-[12px] text-[#D4D4D4] lg:mx-5 lg:shrink-0">
           <span className="size-1.5 rounded-full bg-[#0098F2]" aria-hidden />
           Same 10 × 4 ft banner
           <span className="size-1.5 rounded-full bg-[#6C55FC]" aria-hidden />
         </div>
 
         <DocCard tier="dealer" number="QT/26-27/0143" className="relative hidden max-w-full lg:block lg:translate-y-4 lg:rotate-2" />
-        <p className="max-w-[340px] text-center text-sm font-medium text-[#5F6368] lg:hidden">
-          A dealer pays <span className="font-semibold text-[#4B33D6]">{inr(deal.total, 0)}</span> for the same job — picked automatically.
+        <p className="max-w-[340px] text-center text-sm text-[#A1A1A1] lg:hidden">
+          A dealer pays <span className="font-medium text-[#EDEDED]">{inr(deal.total, 0)}</span> for the same job — picked automatically.
         </p>
       </div>
     </div>

@@ -38,14 +38,14 @@ export const FAQS = [
 
 export function Faq() {
   return (
-    <div className="divide-y divide-black/[0.06] border-y border-black/[0.06]">
+    <div className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
       {FAQS.map((f) => (
-        <details key={f.q} className="group py-4 [&_summary::-webkit-details-marker]:hidden">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium tracking-[-0.02em] text-[#1E1E1E]">
+        <details key={f.q} className="group [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-[15px] text-[#EDEDED] focus-visible:outline-2 focus-visible:outline-white/60">
             {f.q}
-            <Plus className="size-4 shrink-0 text-[#5F6368] transition group-open:rotate-45" />
+            <Plus className="size-4 shrink-0 text-[#8B8B8B] transition group-open:rotate-45 motion-reduce:transition-none" />
           </summary>
-          <p className="mt-2 pr-8 text-sm leading-5 font-medium tracking-[-0.02em] text-[#5F6368]">{f.a}</p>
+          <p className="pr-8 pb-5 text-[14px] leading-[22px] text-[#A1A1A1]">{f.a}</p>
         </details>
       ))}
     </div>

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { CheckDot, CrossIcon } from "./site";
-import { Eyebrow, INK, MUTED, PillButton } from "./kit";
+import { INK, Illo, MUTED, Mono, PillButton } from "./kit";
 
 export const PLANS = [
   {
@@ -52,46 +52,52 @@ export const PLANS = [
 ];
 
 export function PlanCards() {
+  const art = { Free: "plan-free", Pro: "plan-pro", Business: "plan-business" };
   return (
     <div className="grid gap-3 lg:grid-cols-3">
       {PLANS.map((p) => (
         <div
           key={p.name}
           className={cn(
-            "relative flex flex-col rounded-[20px] p-6",
-            p.highlighted ? "bg-white shadow-[0_1.8px_8px_rgba(0,0,0,0.05),0_0.9px_2.7px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.06]" : "bg-[#FAFAFA]",
+            "relative flex flex-col overflow-hidden rounded-[14px] border bg-[#121212]",
+            p.highlighted ? "border-white/25" : "border-white/[0.08]",
           )}
         >
-          <div className="flex items-center justify-between">
-            <h3 className={cn("text-[17px] font-semibold tracking-[-0.03em]", INK)}>{p.name}</h3>
-            {p.highlighted && <Eyebrow className="py-0.5 text-xs">Most popular</Eyebrow>}
+          <div className="border-b border-white/[0.06] px-10 pt-5 pb-3">
+            <Illo name={art[p.name]} ratio="4 / 3" className="mx-auto max-w-[200px]" />
           </div>
-          <p className={cn("mt-1 text-sm font-medium tracking-[-0.02em]", MUTED)}>{p.tagline}</p>
-          <div className="mt-6 flex items-baseline gap-1">
-            <span className={cn("text-[40px] leading-none font-semibold tracking-[-0.04em]", INK)}>{p.monthly}</span>
-            <span className={cn("text-sm font-medium", MUTED)}>/month</span>
+          <div className="flex flex-1 flex-col p-6">
+            <div className="flex items-center justify-between">
+              <h3 className={cn("text-[17px] font-medium tracking-[-0.01em]", INK)}>{p.name}</h3>
+              {p.highlighted && <Mono className="rounded-[4px] border border-white/15 px-1.5 py-0.5 text-[11px] text-[#A1A1A1]">Most popular</Mono>}
+            </div>
+            <p className={cn("mt-1 text-[13px]", MUTED)}>{p.tagline}</p>
+            <div className="mt-6 flex items-baseline gap-1">
+              <span className={cn("text-[40px] leading-none font-normal tracking-[-0.03em]", INK)}>{p.monthly}</span>
+              <span className={cn("text-[13px]", MUTED)}>/month</span>
+            </div>
+            <p className={cn("mt-2 text-[13px]", MUTED)}>
+              {p.yearly ? (
+                <>
+                  or <span className={INK}>{p.yearly}/year</span> · {p.yearlyNote}
+                </>
+              ) : (
+                "Free forever"
+              )}
+              <span className="mt-0.5 block font-mono text-[11px] text-[#8B8B8B]">+ 18% GST</span>
+            </p>
+            <ul className="mt-6 flex-1 space-y-2.5">
+              {p.features.map((f) => (
+                <li key={f} className="flex gap-2.5 text-[13px] text-[#D4D4D4]">
+                  <CheckDot className="mt-0.5" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <PillButton href="/signup" variant={p.highlighted ? "light" : "dark"} className="mt-8 w-full">
+              {p.cta}
+            </PillButton>
           </div>
-          <p className={cn("mt-2 text-sm font-medium tracking-[-0.02em]", MUTED)}>
-            {p.yearly ? (
-              <>
-                or <span className={INK}>{p.yearly}/year</span> · {p.yearlyNote}
-              </>
-            ) : (
-              "Free forever"
-            )}
-            <span className="block text-xs">+ 18% GST</span>
-          </p>
-          <ul className="mt-6 flex-1 space-y-2.5">
-            {p.features.map((f) => (
-              <li key={f} className={cn("flex gap-2.5 text-sm font-medium tracking-[-0.02em]", INK)}>
-                <CheckDot className="mt-px" />
-                {f}
-              </li>
-            ))}
-          </ul>
-          <PillButton href="/signup" variant={p.highlighted ? "dark" : "light"} className="mt-8 w-full">
-            {p.cta}
-          </PillButton>
         </div>
       ))}
     </div>
@@ -115,25 +121,25 @@ const COMPARISON = [
 
 function Cell({ v }) {
   if (v === true) return <CheckDot className="mx-auto" />;
-  if (v === false) return <CrossIcon className="mx-auto h-4 w-4 text-black/20" />;
-  return <span className={cn("text-xs font-medium", MUTED)}>{v}</span>;
+  if (v === false) return <CrossIcon className="mx-auto h-4 w-4 text-white/20" />;
+  return <span className="text-[12px] text-[#8B8B8B]">{v}</span>;
 }
 
 export function ComparisonTable() {
   return (
-    <div className="overflow-x-auto rounded-[20px] bg-[#FAFAFA] p-2">
-      <table className="w-full min-w-[560px] text-sm">
-        <thead>
-          <tr>
-            <th className={cn("px-4 py-3 text-left font-medium", MUTED)}>Feature</th>
-            <th className={cn("w-36 px-4 py-3 text-center font-semibold", INK)}>PrintFlow</th>
-            <th className={cn("w-40 px-4 py-3 text-center font-medium", MUTED)}>Typical billing apps</th>
+    <div className="overflow-x-auto rounded-[14px] border border-white/[0.08]">
+      <table className="w-full min-w-[560px] text-[13px]">
+        <thead className="bg-[#121212]">
+          <tr className="border-b border-white/[0.08]">
+            <th className="px-4 py-3 text-left font-mono text-[12px] font-normal text-[#8B8B8B]">Feature</th>
+            <th className={cn("w-36 px-4 py-3 text-center font-medium", INK)}>PrintFlow</th>
+            <th className="w-40 px-4 py-3 text-center font-normal text-[#A1A1A1]">Typical billing apps</th>
           </tr>
         </thead>
-        <tbody className="rounded-[16px] bg-white">
+        <tbody>
           {COMPARISON.map((r, i) => (
-            <tr key={r.feature} className={i ? "border-t border-black/5" : ""}>
-              <td className={cn("px-4 py-3 font-medium tracking-[-0.02em]", INK)}>{r.feature}</td>
+            <tr key={r.feature} className={i ? "border-t border-white/[0.06]" : ""}>
+              <td className="px-4 py-3 text-[#D4D4D4]">{r.feature}</td>
               <td className="px-4 py-3 text-center">
                 <Cell v={r.us} />
               </td>
