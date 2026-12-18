@@ -48,45 +48,6 @@ export const metadata = {
   },
 };
 
-const WHO = [
-  {
-    art: "who-flex",
-    title: "Flex printing shops",
-    a: "Price every banner by size, material and print quality.",
-    b: "Walk-in and dealer rates apply on their own.",
-  },
-  {
-    art: "who-fabrication",
-    title: "Signage fabricators",
-    a: "Frames, ACP and glow boxes, costed properly.",
-    b: "Running-ft and labour hours never get missed.",
-  },
-  {
-    art: "who-uv",
-    title: "UV & vinyl studios",
-    a: "Acrylic, ACP, foam board and sunboard.",
-    b: "Each machine and quality has its own rate.",
-  },
-  {
-    art: "who-led",
-    title: "LED & electrical",
-    a: "Modules, strips, SMPS and soldering hours.",
-    b: "Light programming as a one-line item.",
-  },
-  {
-    art: "who-cnc",
-    title: "CNC & 3D printing",
-    a: "Charge per minute of cutting or per gram printed.",
-    b: "Minimum charges handled automatically.",
-  },
-  {
-    art: "who-dealer",
-    title: "Dealers & wholesalers",
-    a: "Supply other shops at dealer prices.",
-    b: "Your margin stays visible on every job.",
-  },
-];
-
 const POINTS = [
   "Per sq ft, running ft, piece, hour or gram",
   "Walk-in, dealer and corporate price lists",
@@ -245,14 +206,14 @@ export default function Home() {
         }
       />
 
-      {/* WHO IT'S FOR — pinned, cards slide sideways */}
-      <section id="who" className="scroll-mt-20 py-16 md:py-0">
+      {/* FEATURES — pinned, cards slide sideways */}
+      <section id="features" className="scroll-mt-20 py-16 md:py-0">
         <HorizontalGallery
-          header={<SectionTitle title="Who it's for" sub="Pricing that works the way signage is actually sold." />}
+          header={<SectionTitle title="Features" sub="Built around how signage is actually priced." />}
         >
-          {WHO.map((w) => (
-            <IlloCard key={w.title} name={w.art} title={w.title}>
-              <Two a={w.a} b={w.b} className="text-[13px] leading-5" />
+          {FEATURES.map((f) => (
+            <IlloCard key={f.title} name={f.art} title={f.title} className="h-full">
+              <Two a={f.a} b={f.b} className="text-[13px] leading-5" />
             </IlloCard>
           ))}
         </HorizontalGallery>
@@ -293,25 +254,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FEATURES */}
-      <section id="features" className="scroll-mt-20 pt-24 sm:pt-32">
+      {/* SHARE */}
+      <section className="pt-24 sm:pt-32">
         <SlideText>Everything from the counter to delivery.</SlideText>
         <div className={cn(WRAP, "pt-16 pb-28 sm:pb-36")}>
-          <Reveal>
-            <SectionTitle title="Features" sub="Built around how signage is priced in India." />
-          </Reveal>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f, i) => (
-              <Reveal key={f.title} delay={(i % 3) * 110}>
-                <IlloCard name={f.art} title={f.title} className="h-full">
-                  <Two a={f.a} b={f.b} className="text-[13px] leading-5" />
-                </IlloCard>
-              </Reveal>
-            ))}
-          </div>
-
           {/* Sharing row */}
-          <div className="mt-28 grid items-center gap-10 lg:grid-cols-2">
+          <div className="grid items-center gap-10 lg:grid-cols-2">
             <Reveal from="left">
               <h3 className={cn("text-[26px] leading-[1.2] font-normal tracking-[-0.02em] sm:text-[32px]", INK)}>
                 Send one link on WhatsApp.

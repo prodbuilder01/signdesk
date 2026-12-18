@@ -64,15 +64,6 @@ const FOOTER = [
     ],
   },
   {
-    title: "For",
-    links: [
-      ["/#who", "Flex printing shops"],
-      ["/#who", "Signage fabricators"],
-      ["/#who", "UV & vinyl studios"],
-      ["/#who", "Dealers & wholesalers"],
-    ],
-  },
-  {
     title: "Legal",
     links: [
       ["/terms", "Terms of Service"],
