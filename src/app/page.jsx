@@ -236,7 +236,7 @@ export default function Home() {
         punch="Time to change that."
         note={
           <div className="flex gap-4">
-            <Quote className="mt-0.5 size-6 shrink-0 fill-[#002FFF] text-[#002FFF]" aria-hidden />
+            <Quote className="mt-0.5 size-5 shrink-0 text-[#002FFF]" strokeWidth={1.75} aria-hidden />
             <div>
               Billing was the problem we kept putting off. Every quote and invoice meant working it out by hand, and
               that time added up. So I built the tool I wished we had at our own counter.
