@@ -155,7 +155,7 @@ export default function Home() {
         punch="Time to change that."
         note={
           <>
-            We run a 10ft flex printer, a 6ft UV, vinyl, CNC and 3D printers. So we built the tool we wanted at our own counter.
+            Billing was the problem we kept putting off. Every quote and invoice meant hours of manual work, time that should have gone into the jobs themselves. So I built the tool I wished we had at our own counter.
             <Mono className="mt-3 block">Founder, PrintFlow · runs a signage shop in India</Mono>
           </>
         }
