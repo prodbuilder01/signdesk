@@ -35,9 +35,9 @@ function FitScale({ children, className }) {
 function Lights() {
   return (
     <span className="flex gap-2" aria-hidden>
-      <i className="size-3 rounded-full bg-white/15" />
-      <i className="size-3 rounded-full bg-white/15" />
-      <i className="size-3 rounded-full bg-white/15" />
+      <i className="size-3 rounded-full bg-[#FF5F57]" />
+      <i className="size-3 rounded-full bg-[#FEBC2E]" />
+      <i className="size-3 rounded-full bg-[#28C840]" />
     </span>
   );
 }
