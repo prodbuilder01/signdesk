@@ -157,10 +157,13 @@ export function HeroExpand({ backdrop, caption, children }) {
           <div className="w-full max-w-[1240px]">{children}</div>
         </div>
 
-        {/* caption fades in once the card is full screen */}
+        {/* caption: dead centre of the screen once the card is full screen */}
         {caption && (
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-5 pt-24 pb-[9vh] text-center">
-            <p className="mx-auto max-w-[760px] text-[26px] leading-[1.2] tracking-[-0.02em] text-white sm:text-[40px]">
+          <div
+            className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(60%_45%_at_50%_50%,rgba(0,0,0,0.45),rgba(0,0,0,0)_75%)] px-5 text-center"
+            style={{ opacity: seg(0.5, 0.6) }}
+          >
+            <p className="max-w-[820px] text-[28px] leading-[1.2] tracking-[-0.02em] text-white sm:text-[44px]">
               <WordReveal text={caption} from={0.55} to={0.92} dim={0} />
             </p>
           </div>
