@@ -18,7 +18,7 @@ export function Logo({ className = "" }) {
   return (
     <Link href="/" className={cn("flex min-h-11 items-center gap-2 md:min-h-8", INK, className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icon.svg" alt="" width={22} height={22} className="size-[22px] rounded-[5px]" />
+      <img src="/logo-white.svg" alt="" width={23} height={20} className="h-5 w-auto" />
       <span className="text-[15px] font-medium tracking-[-0.02em]">{BRAND}</span>
     </Link>
   );

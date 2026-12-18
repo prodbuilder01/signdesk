@@ -203,7 +203,9 @@ export function AuthShell({ title, sub, footer, children }) {
       <div className="flex flex-col px-6 py-8 sm:px-10">
         <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.svg" alt="" className="size-7 rounded-md" /> PrintFlow
+          <img src="/logo-blue.svg" alt="" width={27} height={24} className="h-6 w-auto dark:hidden" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-white.svg" alt="" width={27} height={24} className="hidden h-6 w-auto dark:block" /> PrintFlow
         </Link>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>

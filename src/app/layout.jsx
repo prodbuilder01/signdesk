@@ -17,7 +17,7 @@ export const metadata = {
   manifest: "/manifest.webmanifest",
 };
 
-export const viewport = { themeColor: "#2a56e0" };
+export const viewport = { themeColor: "#002FFF" };
 
 export default function RootLayout({ children }) {
   return (
