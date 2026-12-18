@@ -1,6 +1,6 @@
 import { Calculator } from "lucide-react";
 import { MarketingShell, SITE_URL } from "@/components/marketing/site";
-import { DocStack, EXAMPLE, computeExample, inr } from "@/components/marketing/quote-mockup";
+import { EXAMPLE, computeExample, inr } from "@/components/marketing/quote-mockup";
 import { PlanCards, ComparisonTable } from "@/components/marketing/pricing-data";
 import { Faq, FAQS } from "@/components/marketing/faq";
 import { DIM, INK, Illo, IlloCard, MUTED, Mono, Painting, PillButton, SectionTitle, Two } from "@/components/marketing/kit";
@@ -260,9 +260,6 @@ export default function Home() {
           <p className="mt-4 flex items-center gap-1.5 font-mono text-[12px] text-[#8B8B8B]">
             <Calculator className="size-3.5" aria-hidden /> Illustrative rates. You set your own for every material, machine, quality and price list.
           </p>
-          <Reveal>
-            <DocStack className="mt-16" />
-          </Reveal>
         </div>
       </section>
 
