@@ -265,3 +265,21 @@
     transition: none;
   }
 }
+
+/* Marketing: above-the-fold entrance — pure CSS so it never waits for JavaScript */
+@keyframes pf-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    filter: blur(8px);
+  }
+}
+.pf-rise {
+  animation: pf-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--rv-delay, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-rise {
+    animation: none;
+  }
+}

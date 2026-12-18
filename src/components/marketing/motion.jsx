@@ -183,7 +183,7 @@ export function Statement({ lead, punch, note }) {
           className="mt-10 will-change-transform"
           style={{ opacity: seg(0.62, 0.78), transform: `translateY(calc((1 - ${seg(0.62, 0.8)}) * 40px))` }}
         >
-          <p className="text-[28px] leading-[1.2] tracking-[-0.02em] text-[#EDEDED] sm:text-[44px]">{punch}</p>
+          <p className="text-[28px] leading-[1.2] tracking-[-0.02em] text-[#8FA3FF] sm:text-[44px]">{punch}</p>
           {note && <div className="mt-6 max-w-[560px] text-[15px] leading-6 text-[#A1A1A1]">{note}</div>}
         </div>
       </div>
@@ -227,7 +227,7 @@ export function HorizontalGallery({ header, children }) {
         </div>
         {h && (
           <div className="mx-auto mt-10 h-px w-full max-w-[1080px] bg-white/[0.08]" aria-hidden>
-            <div className="h-px origin-left bg-white/60" style={{ transform: "scaleX(var(--p, 0))" }} />
+            <div className="h-px origin-left bg-[#002FFF] shadow-[0_0_12px_#002FFF]" style={{ transform: "scaleX(var(--p, 0))" }} />
           </div>
         )}
       </div>

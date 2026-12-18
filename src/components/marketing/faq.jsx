@@ -43,7 +43,7 @@ export function Faq() {
         <details key={f.q} className="group [&_summary::-webkit-details-marker]:hidden">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-[15px] text-[#EDEDED] focus-visible:outline-2 focus-visible:outline-white/60">
             {f.q}
-            <Plus className="size-4 shrink-0 text-[#8B8B8B] transition group-open:rotate-45 motion-reduce:transition-none" />
+            <Plus className="size-4 shrink-0 text-[#8B8B8B] transition group-open:rotate-45 group-open:text-[#8FA3FF] motion-reduce:transition-none" />
           </summary>
           <p className="pr-8 pb-5 text-[14px] leading-[22px] text-[#A1A1A1]">{f.a}</p>
         </details>

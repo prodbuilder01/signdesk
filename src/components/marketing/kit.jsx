@@ -17,6 +17,10 @@ export const MUTED = "text-[#A1A1A1]";
 export const DIM = "text-[#6E6E6E]";
 export const LINE = "border-white/[0.08]";
 
+/** Brand accent (from the logo). Use ACCENT for fills; ACCENT_TEXT (lighter tint) for text on the dark canvas — #002FFF itself is too dark to read as text there. */
+export const ACCENT = "#002FFF";
+export const ACCENT_TEXT = "text-[#8FA3FF]";
+
 /** Mono label, e.g. "Who it's for  6 of 6" or "01". */
 export function Mono({ children, className }) {
   return <span className={cn("font-mono text-[12px] tracking-normal text-[#8B8B8B]", className)}>{children}</span>;
@@ -28,15 +32,16 @@ export function Eyebrow({ children, className }) {
 }
 
 /** Buttons: light primary, graphite secondary, text-only ghost. 4px radius like the reference. */
-export function PillButton({ href, children, variant = "light", size = "md", className, ...rest }) {
+export function PillButton({ href, children, variant = "accent", size = "md", className, ...rest }) {
   const base =
-    "inline-flex items-center justify-center gap-1.5 rounded-[4px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70";
+    "inline-flex items-center justify-center gap-1.5 rounded-[4px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C78FF]";
   const sizes = {
     sm: "h-8 max-md:h-11 px-3 text-[12px]",
     md: "h-10 max-md:h-11 px-4 text-[13px]",
     lg: "h-11 px-5 text-[14px]",
   };
   const variants = {
+    accent: "bg-[#002FFF] text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08)_inset,0_8px_24px_-10px_rgba(0,47,255,0.8)] hover:bg-[#1F47FF]",
     light: "bg-[#FAFAFA] text-[#0A0A0A] hover:bg-white",
     dark: "bg-[#262626] text-[#EDEDED] hover:bg-[#303030]",
     ghost: "text-[#A1A1A1] hover:bg-white/[0.06] hover:text-[#EDEDED]",
@@ -55,7 +60,7 @@ export function SectionTitle({ eyebrow, title, sub, count, center, className, as
       {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
       <H className={cn("text-[28px] leading-[1.15] font-normal tracking-[-0.02em] sm:text-[36px]", INK)}>
         {title}
-        {count && <Mono className="ml-3 align-middle text-[13px]">{count}</Mono>}
+        {count && <Mono className="ml-3 align-middle text-[13px] text-[#8FA3FF]">{count}</Mono>}
       </H>
       {sub && <p className={cn("mt-4 max-w-xl text-[15px] leading-6", center && "mx-auto", MUTED)}>{sub}</p>}
     </div>
@@ -152,7 +157,7 @@ export function IlloCard({ name, title, children, ratio = "4 / 3", className }) 
   return (
     <article
       className={cn(
-        "group overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212] transition-colors hover:border-white/[0.16]",
+        "group overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212] transition-colors hover:border-[#002FFF]/60",
         className,
       )}
     >

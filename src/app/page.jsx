@@ -97,7 +97,7 @@ function Breakdown({ tier }) {
     <div className="p-6">
       <div className="flex items-center justify-between">
         <p className={cn("text-[15px] font-medium", INK)}>{tier === "dealer" ? "Dealer" : "Walk-in customer"}</p>
-        <Mono className="text-[#A1A1A1]">₹{t.rate}/sq ft</Mono>
+        <Mono className="text-[#8FA3FF]">₹{t.rate}/sq ft</Mono>
       </div>
       <dl className="mt-5 space-y-2.5 text-[13px]">
         {rows.map(([k, v]) => (
@@ -127,21 +127,25 @@ export default function Home() {
       {/* HERO */}
       <section className={cn(WRAP, "relative z-10 pt-16 pb-6 sm:pt-24")}>
         <div className="max-w-[640px]">
-          <Reveal as="h1" className={cn("text-[36px] leading-[1.1] font-normal tracking-[-0.025em] sm:text-[52px]", INK)}>
+          <p style={{ "--rv-delay": "0ms" }} className={cn("pf-rise", "mb-6 inline-flex items-center gap-2 rounded-full border border-[#002FFF]/40 bg-[#002FFF]/10 py-1 pr-3 pl-2 text-[12px] text-[#B5C3FF]")}>
+            <span className="size-1.5 rounded-full bg-[#002FFF] shadow-[0_0_8px_#2F57FF]" aria-hidden />
+            Built by a print shop, for print shops
+          </p>
+          <h1 style={{ "--rv-delay": "80ms" }} className={cn("pf-rise text-[36px] leading-[1.1] font-normal tracking-[-0.025em] sm:text-[52px]", INK)}>
             Quote any signage job <br className="hidden sm:block" />
-            in 30 seconds.
-          </Reveal>
-          <Reveal as="p" delay={120} className={cn("mt-5 max-w-[520px] text-[15px] leading-6", MUTED)}>
+            in <span className="text-[#8FA3FF]">30 seconds.</span>
+          </h1>
+          <p style={{ "--rv-delay": "160ms" }} className={cn("pf-rise mt-5 max-w-[520px] text-[15px] leading-6", MUTED)}>
             Flex, vinyl, UV, ACP, channel letters, LED and 3D, at the right price for walk-in and dealer customers. Turn it into a GST
             invoice with a UPI QR and send it on WhatsApp.
-          </Reveal>
-          <Reveal delay={220} className="mt-8 flex flex-wrap gap-2">
+          </p>
+          <div style={{ "--rv-delay": "220ms" }} className={cn("pf-rise", "mt-8 flex flex-wrap gap-2")}>
             <PillButton href="/signup" size="lg">Start 14-day free trial</PillButton>
             <PillButton href="#example" size="lg" variant="dark">See a worked example</PillButton>
-          </Reveal>
-          <Reveal as="p" delay={320} className="mt-5 font-mono text-[12px] text-[#8B8B8B]">
+          </div>
+          <p style={{ "--rv-delay": "320ms" }} className={cn("pf-rise", "mt-5 font-mono text-[12px] text-[#8B8B8B]")}>
             No card needed · Works on any phone · GST ready
-          </Reveal>
+          </p>
         </div>
       </section>
 
@@ -193,7 +197,7 @@ export default function Home() {
           <ol className="self-end border-t border-white/[0.06]">
             {POINTS.map((p, i) => (
               <Reveal as="li" key={p} from="right" delay={i * 80} className="flex items-baseline gap-5 border-b border-white/[0.06] py-4">
-                <Mono>{String(i + 1).padStart(2, "0")}</Mono>
+                <Mono className="text-[#8FA3FF]">{String(i + 1).padStart(2, "0")}</Mono>
                 <span className="text-[15px] text-[#D4D4D4]">{p}</span>
               </Reveal>
             ))}

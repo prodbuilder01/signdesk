@@ -60,7 +60,7 @@ export function PlanCards() {
           key={p.name}
           className={cn(
             "relative flex flex-col overflow-hidden rounded-[14px] border bg-[#121212]",
-            p.highlighted ? "border-white/25" : "border-white/[0.08]",
+            p.highlighted ? "border-[#002FFF] shadow-[0_0_0_1px_#002FFF,0_30px_80px_-30px_rgba(0,47,255,0.55)]" : "border-white/[0.08]",
           )}
         >
           <div className="border-b border-white/[0.06] px-10 pt-5 pb-3">
@@ -69,7 +69,7 @@ export function PlanCards() {
           <div className="flex flex-1 flex-col p-6">
             <div className="flex items-center justify-between">
               <h3 className={cn("text-[17px] font-medium tracking-[-0.01em]", INK)}>{p.name}</h3>
-              {p.highlighted && <Mono className="rounded-[4px] border border-white/15 px-1.5 py-0.5 text-[11px] text-[#A1A1A1]">Most popular</Mono>}
+              {p.highlighted && <Mono className="rounded-[4px] bg-[#002FFF] px-1.5 py-0.5 text-[11px] text-white">Most popular</Mono>}
             </div>
             <p className={cn("mt-1 text-[13px]", MUTED)}>{p.tagline}</p>
             <div className="mt-6 flex items-baseline gap-1">
@@ -94,7 +94,7 @@ export function PlanCards() {
                 </li>
               ))}
             </ul>
-            <PillButton href="/signup" variant={p.highlighted ? "light" : "dark"} className="mt-8 w-full">
+            <PillButton href="/signup" variant={p.highlighted ? "accent" : "dark"} className="mt-8 w-full">
               {p.cta}
             </PillButton>
           </div>

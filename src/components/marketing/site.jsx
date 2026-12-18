@@ -99,7 +99,7 @@ export function SiteFooter() {
             <ul className="mt-3 space-y-1">
               {col.links.map(([href, label]) => (
                 <li key={label}>
-                  <Link href={href} className="inline-flex min-h-11 items-center text-[13px] text-[#A1A1A1] transition-colors hover:text-[#EDEDED] md:min-h-7">
+                  <Link href={href} className="inline-flex min-h-11 items-center text-[13px] text-[#A1A1A1] transition-colors hover:text-[#8FA3FF] md:min-h-7">
                     {label}
                   </Link>
                 </li>
@@ -120,7 +120,7 @@ export function SiteFooter() {
 
 export function MarketingShell({ children }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#0E0E0E] font-sans text-[#E4E4E4] antialiased [color-scheme:dark] selection:bg-white/20">
+    <div className="flex min-h-screen flex-col bg-[#0E0E0E] font-sans text-[#E4E4E4] antialiased [color-scheme:dark] selection:bg-[#002FFF]/50">
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
@@ -151,7 +151,7 @@ export function CrossIcon({ className = "h-4 w-4" }) {
 /** Hairline check used in lists. */
 export function CheckDot({ className }) {
   return (
-    <span className={cn("inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] border border-white/15 text-[#EDEDED]", className)}>
+    <span className={cn("inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] border border-[#002FFF]/60 bg-[#002FFF]/15 text-[#8FA3FF]", className)}>
       <CheckIcon className="size-2.5" />
     </span>
   );
