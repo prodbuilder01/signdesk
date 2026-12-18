@@ -15,6 +15,8 @@ export const orgs = pgTable("orgs", {
   invoicePrefix: text("invoice_prefix").notNull().default("INV"),
   nextQuote: integer("next_quote").notNull().default(1),
   nextInvoice: integer("next_invoice").notNull().default(1),
+  invoiceFy: text("invoice_fy"),
+  quoteFy: text("quote_fy"),
   logo: text("logo"),
   onboardingStep: integer("onboarding_step").notNull().default(1),
   onboardingV2: boolean("onboarding_v2").notNull().default(false),
@@ -32,6 +34,20 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   role: text("role").notNull().default("owner"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const passwordResets = pgTable("password_resets", {
+  id: text("id").primaryKey(), // sha256 of the emailed token
+  userId: text("user_id").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  usedAt: timestamp("used_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull().default(0),
+  windowStart: timestamp("window_start").notNull().defaultNow(),
 });
 
 export const sessions = pgTable("sessions", {
@@ -100,6 +116,8 @@ export const documents = pgTable("documents", {
   paid: numeric("paid", { mode: "number" }).notNull().default(0),
   notes: text("notes"),
   sourceId: text("source_id"),
+  cancelledAt: timestamp("cancelled_at"),
+  cancelReason: text("cancel_reason"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

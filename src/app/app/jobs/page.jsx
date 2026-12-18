@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/auth";
-import { listDocs } from "@/lib/data";
+import { isCancelled, listDocs } from "@/lib/data";
 import { JobBoard } from "@/components/job-board";
 import { PageHeader, fmtDate } from "@/components/ui";
 
@@ -9,6 +9,7 @@ export default async function Jobs() {
   const { org } = await requireUser();
   const cutoff = weekAgo();
   const jobs = (await listDocs(org.id, "invoice"))
+    .filter((d) => !isCancelled(d))
     // Delivered jobs drop off the board after a week.
     .filter((d) => d.jobStatus !== "delivered" || +new Date(d.date) > cutoff)
     .map((d) => ({

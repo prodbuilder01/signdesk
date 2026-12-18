@@ -17,12 +17,20 @@ export async function DocSheet({ org, doc }) {
   const t = doc.totals;
   const withGst = t.withGst !== false; // older documents have no flag → they had GST
   const due = isInvoice ? balanceOf(doc) : t.total;
-  const upi = due > 0 ? upiLink(org, doc, due) : null;
+  const cancelled = doc.status === "cancelled";
+  const upi = due > 0 && !cancelled ? upiLink(org, doc, due) : null;
   const qr = upi ? await QRCode.toString(upi, { type: "svg", margin: 0, width: 120 }) : null;
   const hsnSet = withGst ? new Set(doc.lines.flatMap((l) => l.components.map((c) => c.hsn).filter(Boolean))) : new Set();
 
   return (
-    <article className="print-sheet mx-auto max-w-4xl rounded-xl border bg-white p-6 text-[13px] leading-relaxed text-neutral-900 shadow-sm sm:p-10">
+    <article className="theme-light print-sheet relative mx-auto max-w-4xl rounded-xl border bg-white p-6 text-[13px] leading-relaxed text-neutral-900 shadow-sm sm:p-10">
+      {cancelled && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+          <span className="-rotate-12 rounded-lg border-4 border-red-600/40 px-6 py-2 text-5xl font-black tracking-widest text-red-600/40 uppercase sm:text-7xl">
+            Cancelled
+          </span>
+        </div>
+      )}
       <header className="flex flex-wrap items-start justify-between gap-6 border-b border-neutral-200 pb-5">
         <div className="flex items-start gap-4">
           {org.logo && (
@@ -39,6 +47,7 @@ export async function DocSheet({ org, doc }) {
         <div className="text-right">
           <p className="text-lg font-semibold uppercase tracking-wide text-primary">
             {isInvoice ? (withGst && org.gstin ? "Tax Invoice" : "Invoice") : "Quotation"}
+            {cancelled && " — Cancelled"}
           </p>
           <p className="font-medium">{doc.number}</p>
           <p className="text-neutral-600">Date: {fmtDate(doc.date)}</p>

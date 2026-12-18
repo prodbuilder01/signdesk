@@ -25,8 +25,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Empty } from "./ui";
 
 const TIER_STYLE = {
-  dealer: "bg-violet-50 text-violet-700",
-  corporate: "bg-blue-50 text-blue-700",
+  dealer: "bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300",
+  corporate: "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300",
   retail: "bg-muted text-foreground",
 };
 
@@ -39,9 +39,16 @@ export function Customers({ customers, dues }) {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search name or phone" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input
+            type="search"
+            aria-label="Search customers"
+            className="pl-8"
+            placeholder="Search name or phone"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
         </div>
-        <Button className="ml-auto" onClick={() => setEditing("new")}>
+        <Button className="ml-auto max-sm:w-full" onClick={() => setEditing("new")}>
           <Plus /> Add customer
         </Button>
       </div>
@@ -49,7 +56,36 @@ export function Customers({ customers, dues }) {
         <Empty icon={Users} title="No customers yet" sub="They're saved automatically when you make a quote." />
       ) : (
         <Card className="gap-0 overflow-hidden py-0">
-          <Table>
+          {/* Phones: one row-card per customer */}
+          <ul className="divide-y md:hidden">
+            {list.map((c) => (
+              <li key={c.id} className="flex items-center gap-2 px-4 py-3">
+                <button
+                  type="button"
+                  onClick={() => setEditing(c)}
+                  className="min-h-11 min-w-0 flex-1 rounded-md text-left focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+                >
+                  <span className="block truncate font-medium">{c.name}</span>
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                    {c.phone && <span>{c.phone}</span>}
+                    <span className={cn("rounded-full px-2 py-0.5 font-medium", TIER_STYLE[c.tier])}>
+                      {TIER_LABELS[c.tier]}
+                    </span>
+                    {dues[c.id] ? (
+                      <span className="font-medium text-amber-700 dark:text-amber-300">Due {formatINR(dues[c.id])}</span>
+                    ) : null}
+                  </span>
+                </button>
+                <Button asChild variant="outline">
+                  <Link href={`/app/new?kind=quote&customer=${c.id}`} aria-label={`New quote for ${c.name}`}>
+                    Quote
+                  </Link>
+                </Button>
+              </li>
+            ))}
+            {list.length === 0 && <li className="py-10 text-center text-sm text-muted-foreground">Nothing matches.</li>}
+          </ul>
+          <Table className="max-md:hidden">
             <TableHeader>
               <TableRow className="bg-muted/40 hover:bg-muted/40">
                 <TableHead className="pl-4">Name</TableHead>
@@ -57,13 +93,26 @@ export function Customers({ customers, dues }) {
                 <TableHead>Price list</TableHead>
                 <TableHead>GSTIN</TableHead>
                 <TableHead className="text-right">Dues</TableHead>
-                <TableHead className="pr-4" />
+                <TableHead className="pr-4">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {list.map((c) => (
                 <TableRow key={c.id} className="cursor-pointer" onClick={() => setEditing(c)}>
-                  <TableCell className="pl-4 font-medium">{c.name}</TableCell>
+                  <TableCell className="pl-4 font-medium">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditing(c);
+                      }}
+                      className="min-h-6 rounded-sm text-left focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+                    >
+                      {c.name}
+                    </button>
+                  </TableCell>
                   <TableCell className="text-muted-foreground">{c.phone ?? "—"}</TableCell>
                   <TableCell>
                     <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", TIER_STYLE[c.tier])}>
@@ -76,14 +125,16 @@ export function Customers({ customers, dues }) {
                   <TableCell className="font-mono text-xs text-muted-foreground">{c.gstin ?? "—"}</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {dues[c.id] ? (
-                      <span className="font-medium text-amber-700">{formatINR(dues[c.id])}</span>
+                      <span className="font-medium text-amber-700 dark:text-amber-300">{formatINR(dues[c.id])}</span>
                     ) : (
                       <span className="text-muted-foreground">—</span>
                     )}
                   </TableCell>
                   <TableCell className="pr-4 text-right">
                     <Button asChild variant="ghost" size="sm" onClick={(e) => e.stopPropagation()}>
-                      <Link href={`/app/new?kind=quote&customer=${c.id}`}>Quote →</Link>
+                      <Link href={`/app/new?kind=quote&customer=${c.id}`} aria-label={`New quote for ${c.name}`}>
+                        Quote →
+                      </Link>
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -112,10 +163,12 @@ export function Customers({ customers, dues }) {
   );
 }
 
-function Field({ label, children, className }) {
+function Field({ label, id, children, className }) {
   return (
     <div className={cn("grid gap-1.5", className)}>
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Label htmlFor={id} className="text-xs text-muted-foreground">
+        {label}
+      </Label>
       {children}
     </div>
   );
@@ -138,18 +191,18 @@ function CustomerDialog({ c, onClose }) {
         </DialogHeader>
         <input type="hidden" name="id" value={c?.id ?? ""} />
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <Field label="Name *" className="sm:col-span-2">
-            <Input name="name" required defaultValue={c?.name} />
+          <Field id="cu-name" label="Name *" className="sm:col-span-2">
+            <Input id="cu-name" name="name" required defaultValue={c?.name} />
           </Field>
-          <Field label="Phone">
-            <Input name="phone" inputMode="tel" defaultValue={c?.phone ?? ""} />
+          <Field id="cu-phone" label="Phone">
+            <Input id="cu-phone" name="phone" inputMode="tel" defaultValue={c?.phone ?? ""} />
           </Field>
-          <Field label="Email">
-            <Input name="email" type="email" defaultValue={c?.email ?? ""} />
+          <Field id="cu-email" label="Email">
+            <Input id="cu-email" name="email" type="email" defaultValue={c?.email ?? ""} />
           </Field>
-          <Field label="Price list">
+          <Field id="cu-tier" label="Price list">
             <Select name="tier" defaultValue={c?.tier ?? "retail"}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger id="cu-tier" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -161,8 +214,9 @@ function CustomerDialog({ c, onClose }) {
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Extra discount %">
+          <Field id="cu-discount" label="Extra discount %">
             <Input
+              id="cu-discount"
               name="discountPct"
               type="number"
               min={0}
@@ -171,12 +225,12 @@ function CustomerDialog({ c, onClose }) {
               defaultValue={c ? Number(c.discountPct) : 0}
             />
           </Field>
-          <Field label="GSTIN">
-            <Input name="gstin" className="uppercase" maxLength={15} defaultValue={c?.gstin ?? ""} />
+          <Field id="cu-gstin" label="GSTIN">
+            <Input id="cu-gstin" name="gstin" className="uppercase" maxLength={15} defaultValue={c?.gstin ?? ""} />
           </Field>
-          <Field label="State">
+          <Field id="cu-state" label="State">
             <Select name="stateCode" defaultValue={c?.stateCode ?? undefined}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger id="cu-state" className="w-full">
                 <SelectValue placeholder="—" />
               </SelectTrigger>
               <SelectContent>
@@ -188,8 +242,8 @@ function CustomerDialog({ c, onClose }) {
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Address" className="sm:col-span-2">
-            <Textarea name="address" rows={2} defaultValue={c?.address ?? ""} />
+          <Field id="cu-address" label="Address" className="sm:col-span-2">
+            <Textarea id="cu-address" name="address" rows={2} defaultValue={c?.address ?? ""} />
           </Field>
         </div>
         {state?.error && (

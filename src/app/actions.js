@@ -8,9 +8,11 @@ import { z } from "zod";
 import { getDb, schema } from "@/db";
 import { JOB_STATUSES } from "@/db/schema";
 import { createSession, destroySession, hashPassword, newId, requireUser, verifyPassword } from "@/lib/auth";
-import { getDoc, listProducts, nextNumber, toProduct } from "@/lib/data";
+import { canCreateInvoice } from "@/lib/plan";
+import { getDoc, isCancelled, listProducts, nextNumber, toProduct } from "@/lib/data";
 import { DIM_UNITS, MAX_ROUND_OFF, PRICING_MODES, TIERS, priceDocument, stateFromGstin } from "@/lib/pricing";
 
+const PAYMENT_METHODS = ["upi", "cash", "bank", "card", "cheque"];
 const str = (v) => (typeof v === "string" ? v.trim() : "");
 const optNum = (v) => {
   const s = str(v);
@@ -68,9 +70,27 @@ export async function signup(_, fd) {
 export async function login(_, fd) {
   const email = str(fd.get("email")).toLowerCase();
   const password = str(fd.get("password"));
+  // Login throttling: 5 failed tries per email and 20 per IP in 15 minutes.
+  const { check, hit, reset, clientIp, minutesLeft } = await import("@/lib/rate-limit");
+  const LOGIN_WINDOW = { windowMs: 15 * 60 * 1000 };
+  const ip = await clientIp();
+  const [byEmail, byIp] = await Promise.all([
+    check(`login:email:${email}`, { ...LOGIN_WINDOW, limit: 5 }),
+    check(`login:ip:${ip}`, { ...LOGIN_WINDOW, limit: 20 }),
+  ]);
+  if (byEmail.blocked || byIp.blocked)
+    return { error: `Too many attempts. Try again in ${minutesLeft(Math.max(byEmail.retryAfterMs, byIp.retryAfterMs))} minutes.` };
   const db = await getDb();
   const [u] = await db.select().from(schema.users).where(eq(schema.users.email, email)).limit(1);
-  if (!u || !(await verifyPassword(password, u.passwordHash))) return { error: "Wrong email or password" };
+  if (!u || !(await verifyPassword(password, u.passwordHash))) {
+    const [e] = await Promise.all([
+      hit(`login:email:${email}`, { ...LOGIN_WINDOW, limit: 5 }),
+      hit(`login:ip:${ip}`, { ...LOGIN_WINDOW, limit: 20 }),
+    ]);
+    if (e.blocked) return { error: `Too many attempts. Try again in ${minutesLeft(e.retryAfterMs)} minutes.` };
+    return { error: e.remaining <= 2 ? `Wrong email or password. ${e.remaining} ${e.remaining === 1 ? "try" : "tries"} left before a 15-minute pause.` : "Wrong email or password" };
+  }
+  await reset(`login:email:${email}`);
   await createSession(u.id);
   redirect("/app");
 }
@@ -226,6 +246,9 @@ const docSchema = z.object({
   dueDays: z.number().int().min(0).max(365).optional(),
   saveCustomer: z.boolean().optional(),
   withGst: z.boolean().default(true),
+  advance: z
+    .object({ amount: z.number().nonnegative(), method: z.enum(PAYMENT_METHODS).default("upi"), note: z.string().max(200).optional() })
+    .optional(),
   rounding: z
     .object({
       mode: z.enum(["auto", "down", "up", "custom"]),
@@ -287,6 +310,7 @@ export async function saveDocument(payload) {
   if (v.id) {
     const existing = await getDoc(org.id, v.id);
     if (!existing) return { error: "Document not found" };
+    if (isCancelled(existing)) return { error: "This invoice is cancelled and can't be edited. Duplicate it to make a new one." };
     if (existing.kind === "invoice" && Number(existing.paid) > totals.total)
       return { error: "Total cannot be less than the amount already paid" };
     await db
@@ -296,6 +320,12 @@ export async function saveDocument(payload) {
     revalidatePath("/app", "layout");
     return { id: v.id };
   }
+  if (v.kind === "invoice") {
+    const allowed = await canCreateInvoice(org);
+    if (!allowed.ok) return { error: allowed.message, upgrade: true };
+  }
+  const advance = v.kind === "invoice" && v.advance?.amount > 0 ? round2(v.advance.amount) : 0;
+  if (advance > totals.total + 0.005) return { error: `Advance can't be more than the total (₹${totals.total})` };
   const id = newId("d_");
   await db.insert(schema.documents).values({
     ...common,
@@ -304,8 +334,19 @@ export async function saveDocument(payload) {
     kind: v.kind,
     number: await nextNumber(org, v.kind),
     shareToken: randomBytes(16).toString("base64url"),
-    status: v.kind === "quote" ? "sent" : "unpaid",
+    status: v.kind === "quote" ? "sent" : statusFor("invoice", totals.total, advance, "unpaid"),
+    paid: advance,
   });
+  if (advance > 0) {
+    await db.insert(schema.payments).values({
+      id: newId("pay_"),
+      orgId: org.id,
+      documentId: id,
+      amount: advance,
+      method: v.advance.method,
+      note: v.advance.note || "Advance",
+    });
+  }
   revalidatePath("/app", "layout");
   return { id };
 }
@@ -319,7 +360,9 @@ function statusFor(kind, total, paid, current) {
 export async function convertToInvoice(quoteId) {
   const { org } = await requireUser();
   const q = await getDoc(org.id, quoteId);
-  if (!q || q.kind !== "quote") throw new Error("Quote not found");
+  if (!q || q.kind !== "quote") return { error: "Quote not found" };
+  const allowed = await canCreateInvoice(org);
+  if (!allowed.ok) return { error: allowed.message, upgrade: true };
   const db = await getDb();
   const id = newId("d_");
   await db.insert(schema.documents).values({
@@ -367,6 +410,7 @@ export async function recordPayment(_, fd) {
   if (!amount || amount <= 0) return { error: "Enter an amount" };
   const d = await getDoc(org.id, docId);
   if (!d || d.kind !== "invoice") return { error: "Invoice not found" };
+  if (isCancelled(d)) return { error: "This invoice is cancelled" };
   const paid = Math.round((Number(d.paid) + amount) * 100) / 100;
   if (paid > d.totals.total + 0.005) return { error: `Only ₹${(d.totals.total - Number(d.paid)).toFixed(2)} is due` };
   const db = await getDb();
@@ -391,9 +435,53 @@ export async function deleteDocument(id) {
   if (user.role !== "owner") throw new Error("Only the owner can delete");
   const d = await getDoc(org.id, id);
   if (!d) return;
-  if (d.kind === "invoice" && Number(d.paid) > 0) throw new Error("Cannot delete an invoice with payments");
+  // GST: issued invoice numbers must stay in sequence — invoices are cancelled, never deleted.
+  if (d.kind === "invoice") throw new Error("Invoices can't be deleted — cancel it instead");
   const db = await getDb();
   await db.delete(schema.documents).where(eq(schema.documents.id, id));
   revalidatePath("/app", "layout");
   redirect(d.kind === "quote" ? "/app/quotes" : "/app/invoices");
+}
+
+const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+/** Cancel an invoice: keeps its number (GST sequence), removes it from sales and dues. */
+export async function cancelInvoice(id, reason) {
+  const { org, user } = await requireUser();
+  if (user.role !== "owner") return { error: "Only the owner can cancel invoices" };
+  const d = await getDoc(org.id, id);
+  if (!d || d.kind !== "invoice") return { error: "Invoice not found" };
+  if (isCancelled(d)) return { error: "Already cancelled" };
+  if (Number(d.paid) > 0) return { error: "Remove the payments on this invoice first (or refund them), then cancel it." };
+  const db = await getDb();
+  await db
+    .update(schema.documents)
+    .set({ status: "cancelled", cancelledAt: new Date(), cancelReason: String(reason ?? "").trim().slice(0, 300) || null })
+    .where(and(eq(schema.documents.id, id), eq(schema.documents.orgId, org.id)));
+  revalidatePath("/app", "layout");
+  return { ok: `Invoice ${d.number} cancelled` };
+}
+
+/** Remove a wrongly recorded payment and recompute what's paid. */
+export async function deletePayment(paymentId) {
+  const { org, user } = await requireUser();
+  if (user.role !== "owner") return { error: "Only the owner can remove payments" };
+  const db = await getDb();
+  const [p] = await db
+    .select()
+    .from(schema.payments)
+    .where(and(eq(schema.payments.id, paymentId), eq(schema.payments.orgId, org.id)))
+    .limit(1);
+  if (!p) return { error: "Payment not found" };
+  const d = await getDoc(org.id, p.documentId);
+  if (!d) return { error: "Invoice not found" };
+  await db.delete(schema.payments).where(eq(schema.payments.id, paymentId));
+  const rest = await db.select({ amount: schema.payments.amount }).from(schema.payments).where(eq(schema.payments.documentId, d.id));
+  const paid = round2(rest.reduce((s, r) => s + Number(r.amount), 0));
+  await db
+    .update(schema.documents)
+    .set({ paid, status: isCancelled(d) ? "cancelled" : statusFor("invoice", d.totals.total, paid, d.status) })
+    .where(eq(schema.documents.id, d.id));
+  revalidatePath("/app", "layout");
+  return { ok: `Removed payment of ₹${Number(p.amount).toFixed(2)}` };
 }

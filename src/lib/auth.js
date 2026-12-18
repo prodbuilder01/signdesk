@@ -3,7 +3,7 @@ import { createHash, randomBytes, scrypt as _scrypt, timingSafeEqual } from "nod
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, ne } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 
 const scrypt = promisify(_scrypt);
@@ -26,7 +26,7 @@ export async function verifyPassword(password, stored) {
   return expected.length === key.length && timingSafeEqual(expected, key);
 }
 
-const sha = (s) => createHash("sha256").update(s).digest("hex");
+export const sha = (s) => createHash("sha256").update(s).digest("hex");
 
 export async function createSession(userId) {
   const db = await getDb();
@@ -71,4 +71,18 @@ export async function requireUser() {
   const s = await getCurrentUser();
   if (!s) redirect("/login");
   return s;
+}
+
+/** Hash of the current browser's session token (null when logged out). */
+export async function currentSessionId() {
+  const token = (await cookies()).get(COOKIE)?.value;
+  return token ? sha(token) : null;
+}
+
+/** Sign a user out everywhere — optionally keeping one session (the current browser). */
+export async function revokeSessions(userId, { except } = {}) {
+  const db = await getDb();
+  await db
+    .delete(schema.sessions)
+    .where(except ? and(eq(schema.sessions.userId, userId), ne(schema.sessions.id, except)) : eq(schema.sessions.userId, userId));
 }

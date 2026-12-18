@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, FileText, IndianRupee, KanbanSquare, Plus, TrendingUp, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { balanceOf, listDocs } from "@/lib/data";
+import { balanceOf, isCancelled, listDocs } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Money, PageHeader, StatusBadge, fmtDate } from "@/components/ui";
@@ -11,7 +11,8 @@ export const metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
   const { org, user } = await requireUser();
-  const [quotes, invoices] = await Promise.all([listDocs(org.id, "quote"), listDocs(org.id, "invoice")]);
+  const [quotes, allInvoices] = await Promise.all([listDocs(org.id, "quote"), listDocs(org.id, "invoice")]);
+  const invoices = allInvoices.filter((d) => !isCancelled(d));
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const thisMonth = invoices.filter((d) => new Date(d.date) >= monthStart);
@@ -34,6 +35,11 @@ export default async function Dashboard() {
     return { d, v };
   });
   const max = Math.max(1, ...days.map((x) => x.v));
+  const total14 = days.reduce((s, x) => s + x.v, 0);
+  const best = days.reduce((a, b) => (b.v > a.v ? b : a), days[0]);
+  const chartSummary = total14
+    ? `Sales chart, last 14 days: ${formatINR(total14)} in total. Best day ${best.d.toLocaleDateString("en-IN", { day: "numeric", month: "short" })} with ${formatINR(best.v)}.`
+    : "Sales chart, last 14 days: no sales yet.";
 
   const stats = [
     { label: "Sales this month", value: formatINR(sales), sub: `${thisMonth.length} invoice${thisMonth.length === 1 ? "" : "s"}`, icon: IndianRupee },
@@ -113,14 +119,35 @@ export default async function Dashboard() {
             <CardDescription>Invoice totals per day</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex h-36 items-end gap-1.5">
-              {days.map(({ d, v }) => (
-                <div key={+d} className="group flex flex-1 flex-col items-center gap-1" title={`${fmtDate(d)} · ${formatINR(v)}`}>
-                  <div className="w-full rounded-sm bg-primary/80 transition group-hover:bg-primary" style={{ height: `${Math.max(2, (v / max) * 120)}px`, opacity: v ? 1 : 0.15 }} />
-                  <span className="text-xs text-muted-foreground">{d.getDate()}</span>
-                </div>
-              ))}
-            </div>
+            <ul
+              className="flex h-40 items-end gap-1.5 pt-6"
+              aria-label={chartSummary}
+            >
+              {days.map(({ d, v }, i) => {
+                const label = `${d.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}: ${formatINR(v)}`;
+                return (
+                  <li
+                    key={+d}
+                    tabIndex={0}
+                    aria-label={label}
+                    className="group relative flex flex-1 flex-col items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+                  >
+                    <span
+                      aria-hidden
+                      className={`pointer-events-none absolute bottom-full z-10 mb-1 rounded-md bg-foreground ${i < 3 ? "left-0" : i > 10 ? "right-0" : "left-1/2 -translate-x-1/2"} px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-background opacity-0 shadow-sm transition group-hover:opacity-100 group-focus-visible:opacity-100`}
+                    >
+                      {label}
+                    </span>
+                    <span
+                      aria-hidden
+                      className="w-full rounded-sm bg-primary/80 transition group-hover:bg-primary group-focus-visible:bg-primary"
+                      style={{ height: `${Math.max(2, (v / max) * 120)}px`, opacity: v ? 1 : 0.15 }}
+                    />
+                    <span aria-hidden className="text-xs text-muted-foreground">{d.getDate()}</span>
+                  </li>
+                );
+              })}
+            </ul>
           </CardContent>
         </Card>
 
@@ -136,7 +163,7 @@ export default async function Dashboard() {
               <ul className="-mx-2 space-y-0.5">
                 {activeJobs.slice(0, 6).map((d) => (
                   <li key={d.id}>
-                    <Link href={`/app/documents/${d.id}`} className="flex items-center justify-between gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted">
+                    <Link href={`/app/documents/${d.id}`} className="flex min-h-11 items-center justify-between gap-2 rounded-md px-2 py-2 text-sm hover:bg-muted md:min-h-0">
                       <span className="truncate">{d.customer.name}</span>
                       <StatusBadge status={d.jobStatus} />
                     </Link>

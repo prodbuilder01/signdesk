@@ -34,7 +34,7 @@ export default async function Invoices() {
           </div>
           <div className="rounded-xl border bg-card p-3">
             <p className="text-xs text-muted-foreground">Outstanding</p>
-            <Money value={due} className="text-lg font-semibold text-amber-700" />
+            <Money value={due} className="text-lg font-semibold text-amber-700 dark:text-amber-300" />
           </div>
         </div>
       )}

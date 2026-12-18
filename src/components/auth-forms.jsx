@@ -117,7 +117,16 @@ export function LoginForm() {
           placeholder="you@shop.com"
         />
       </Field>
-      <Field id="password" label="Password">
+      <div className="grid gap-1.5">
+        <div className="flex items-center justify-between">
+          <Label htmlFor="password">Password</Label>
+          <Link
+            href="/forgot-password"
+            className="-my-2 inline-flex min-h-11 items-center px-1 text-sm text-primary hover:underline md:min-h-6"
+          >
+            Forgot password?
+          </Link>
+        </div>
         <Input
           className="h-10"
           id="password"
@@ -126,7 +135,7 @@ export function LoginForm() {
           required
           autoComplete="current-password"
         />
-      </Field>
+      </div>
       <FormError message={state?.error} />
       <Button type="submit" size="lg" className="mt-1 h-10 w-full text-sm" disabled={pending}>
         {pending ? (
@@ -183,7 +192,7 @@ function QuotePreview() {
         <span className="text-sm text-muted-foreground">Total incl. 18% GST</span>
         <span className="text-lg font-semibold tabular-nums">₹1,005</span>
       </div>
-      <p className="mt-3 text-center text-xs text-emerald-700">Margin 38% · dealer rates applied automatically</p>
+      <p className="mt-3 text-center text-xs text-emerald-700 dark:text-emerald-300">Margin 38% · dealer rates applied automatically</p>
     </div>
   );
 }

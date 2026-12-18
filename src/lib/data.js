@@ -4,6 +4,7 @@ import { getDb, schema } from "@/db";
 
 import { newId } from "./auth";
 import { STARTER_RATE_CARD, categoriesFor } from "./seed";
+import { financialYear, formatDocNumber } from "./fy";
 
 export function toProduct(r) {
   const opt = (n) => (n == null ? undefined : Number(n));
@@ -77,21 +78,25 @@ export async function seedRateCard(orgId, services, skipNames) {
   );
 }
 
-/** Atomically reserve the next document number for an org. */
-export async function nextNumber(org, kind) {
+/**
+ * Atomically reserve the next document number for an org.
+ * The counter restarts at 0001 on 1 April (Indian financial year); a NULL stored year
+ * means "numbers issued before FY tracking existed" and continues the current count.
+ */
+export async function nextNumber(org, kind, date = new Date()) {
   const db = await getDb();
-  const col = kind === "quote" ? schema.orgs.nextQuote : schema.orgs.nextInvoice;
+  const fy = financialYear(date);
+  const isQuote = kind === "quote";
+  const col = isQuote ? schema.orgs.nextQuote : schema.orgs.nextInvoice;
+  const fyCol = isQuote ? schema.orgs.quoteFy : schema.orgs.invoiceFy;
+  const next = sql`CASE WHEN ${fyCol} = ${fy} OR ${fyCol} IS NULL THEN ${col} + 1 ELSE 2 END`;
   const [row] = await db
     .update(schema.orgs)
-    .set(kind === "quote" ? { nextQuote: sql`${col} + 1` } : { nextInvoice: sql`${col} + 1` })
+    .set(isQuote ? { nextQuote: next, quoteFy: fy } : { nextInvoice: next, invoiceFy: fy })
     .where(eq(schema.orgs.id, org.id))
     .returning({ n: col });
   const n = Number(row.n) - 1;
-  const prefix = kind === "quote" ? org.quotePrefix : org.invoicePrefix;
-  // Indian financial year, e.g. 2026-27
-  const d = new Date();
-  const fy = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1;
-  return `${prefix}/${String(fy).slice(2)}-${String(fy + 1).slice(2)}/${String(n).padStart(4, "0")}`;
+  return formatDocNumber(isQuote ? org.quotePrefix : org.invoicePrefix, fy, n);
 }
 
 export async function listDocs(orgId, kind) {
@@ -123,6 +128,9 @@ export async function listCustomers(orgId) {
     .orderBy(asc(schema.customers.name));
 }
 
+export const isCancelled = (d) => d.status === "cancelled" || !!d.cancelledAt;
+
 export function balanceOf(d) {
+  if (isCancelled(d)) return 0;
   return Math.max(0, Math.round((d.totals.total - Number(d.paid)) * 100) / 100);
 }

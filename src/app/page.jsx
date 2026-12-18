@@ -100,7 +100,7 @@ function Breakdown({ tier }) {
     <div className="rounded-[16px] bg-white p-5">
       <div className="flex items-center justify-between">
         <p className={cn("text-base font-semibold tracking-[-0.02em]", INK)}>{tier === "dealer" ? "Dealer" : "Walk-in customer"}</p>
-        <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", tier === "dealer" ? "bg-[#6C55FC]/15 text-[#6C55FC]" : "bg-[#0098F2]/15 text-[#0098F2]")}>
+        <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", tier === "dealer" ? "bg-[#6C55FC]/15 text-[#4B33D6]" : "bg-[#0098F2]/15 text-[#005A9E]")}>
           ₹{t.rate}/sq ft
         </span>
       </div>
@@ -155,7 +155,6 @@ export default function Home() {
         </div>
 
         <DocStack className="mt-14" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#F7FAFC]" />
       </section>
 
       {/* FOUNDER LINE */}
@@ -259,7 +258,7 @@ export default function Home() {
               <div className="grid min-w-[480px] grid-cols-5 gap-2">
                 {["Design", "Printing", "Fabrication", "Ready", "Delivered"].map((s, i) => (
                   <div key={s} className="rounded-[12px] bg-white p-2.5">
-                    <p className="text-xs font-semibold tracking-[-0.01em] text-[#8D8D8D]">{s}</p>
+                    <p className="text-xs font-semibold tracking-[-0.01em] text-[#5F6368]">{s}</p>
                     <div className="mt-2 space-y-1.5">
                       {Array.from({ length: [2, 3, 1, 2, 1][i] }).map((_, k) => (
                         <div key={k} className="rounded-[8px] bg-[#FAFAFA] p-2">

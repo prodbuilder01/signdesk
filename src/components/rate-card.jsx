@@ -10,13 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -40,6 +34,32 @@ const unit = (p) =>
         ? "pc"
         : (p.unitLabel ?? "unit");
 
+const FOCUS = "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40";
+
+function marginOf(p) {
+  const r = Number(p.rateRetail);
+  const cost = p.cost == null ? null : Number(p.cost);
+  return cost != null && r > 0 ? Math.round(((r - cost) / r) * 100) : null;
+}
+
+function MarginChip({ m }) {
+  if (m == null) return <span className="text-muted-foreground">—</span>;
+  return (
+    <span
+      className={cn(
+        "rounded-md px-1.5 py-0.5 text-xs font-medium",
+        m < 25 ? "bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300" : "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+      )}
+    >
+      {m}% margin
+    </span>
+  );
+}
+
+function detailOf(p) {
+  return [p.machine, p.material, p.quality].filter(Boolean).join(" · ") || MODES.find((x) => x.v === p.mode)?.l;
+}
+
 export function RateCard({ products }) {
   const [editing, setEditing] = useState(null);
   const [q, setQ] = useState("");
@@ -53,128 +73,198 @@ export function RateCard({ products }) {
   );
   const cats = [...new Set(filtered.map((p) => p.category))];
 
+  const toggle = (p) =>
+    start(async () => {
+      await toggleProduct(p.id, !p.active);
+      toast.success(p.active ? `Hidden “${p.name}”` : `Showing “${p.name}”`);
+    });
+
+  const HideButton = ({ p }) => (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={p.active ? `Hide ${p.name} from quotes` : `Show ${p.name} in quotes`}
+      title={p.active ? "Hide from quotes" : "Show in quotes"}
+      disabled={pending}
+      onClick={(e) => {
+        e.stopPropagation();
+        toggle(p);
+      }}
+    >
+      {p.active ? <EyeOff /> : <Eye />}
+    </Button>
+  );
+
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            type="search"
+            aria-label="Search rate card"
             className="pl-8"
             placeholder="Search items, machines, materials…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
-        <Button className="ml-auto" onClick={() => setEditing("new")}>
+        <Button className="ml-auto max-sm:w-full" onClick={() => setEditing({ isNew: true })}>
           <Plus /> Add item
         </Button>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[190px_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[190px_minmax(0,1fr)]">
         <CategoryNav cats={allCats} products={products} value={cat} onChange={setCat} />
-        <div className="space-y-5">
-          {cats.map((c) => (
-            <Card key={c} className="gap-0 overflow-hidden py-0">
-              <div className="flex items-center justify-between border-b px-4 py-2.5">
-                <h2 className="text-sm font-semibold">{c}</h2>
-                <span className="text-xs text-muted-foreground">
-                  {filtered.filter((p) => p.category === c).length} items
-                </span>
-              </div>
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/40 hover:bg-muted/40">
-                    <TableHead className="pl-4">Item</TableHead>
-                    <TableHead className="text-right">Walk-in</TableHead>
-                    <TableHead className="text-right">Dealer</TableHead>
-                    <TableHead className="text-right">Corporate</TableHead>
-                    <TableHead className="text-right">Cost</TableHead>
-                    <TableHead className="text-right">Margin</TableHead>
-                    <TableHead className="w-12 pr-4" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filtered
-                    .filter((p) => p.category === c)
-                    .map((p) => {
-                      const r = Number(p.rateRetail),
-                        cost = p.cost == null ? null : Number(p.cost);
-                      const m = cost != null && r > 0 ? Math.round(((r - cost) / r) * 100) : null;
-                      return (
-                        <TableRow
-                          key={p.id}
-                          className={cn("cursor-pointer", !p.active && "opacity-50")}
-                          onClick={() => setEditing(p)}
-                        >
-                          <TableCell className="pl-4">
-                            <div className="flex items-center gap-2 font-medium">
-                              {p.name}
-                              {p.isAddon && <Badge variant="secondary">add-on</Badge>}
-                              {!p.active && <Badge variant="outline">hidden</Badge>}
-                            </div>
-                            <div className="text-xs text-muted-foreground">
-                              {[p.machine, p.material, p.quality].filter(Boolean).join(" · ") ||
-                                MODES.find((x) => x.v === p.mode)?.l}
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {formatINR(r)}
+        <div className="min-w-0 space-y-5">
+          {cats.map((c) => {
+            const items = filtered.filter((p) => p.category === c);
+            return (
+              <Card key={c} className="gap-0 overflow-hidden py-0">
+                <div className="flex items-center justify-between border-b px-4 py-2.5">
+                  <h2 className="text-sm font-semibold">{c}</h2>
+                  <span className="text-xs text-muted-foreground">{items.length} items</span>
+                </div>
+
+                {/* Phones: one compact card per item */}
+                <ul className="divide-y md:hidden">
+                  {items.map((p) => (
+                    <li key={p.id} className={cn("flex items-start gap-2 px-4 py-3", !p.active && "opacity-60")}>
+                      <button
+                        type="button"
+                        onClick={() => setEditing(p)}
+                        className={cn("min-h-11 min-w-0 flex-1 rounded-md text-left", FOCUS)}
+                      >
+                        <span className="flex flex-wrap items-center gap-1.5 font-medium">
+                          {p.name}
+                          {p.isAddon && <Badge variant="secondary">add-on</Badge>}
+                          {!p.active && <Badge variant="outline">hidden</Badge>}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">{detailOf(p)}</span>
+                        <span className="mt-2 grid grid-cols-3 gap-2 text-sm tabular-nums">
+                          <span>
+                            <span className="block text-xs text-muted-foreground">Walk-in</span>
+                            {formatINR(Number(p.rateRetail))}
                             <span className="text-xs text-muted-foreground">/{unit(p)}</span>
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
+                          </span>
+                          <span>
+                            <span className="block text-xs text-muted-foreground">Dealer</span>
                             {p.rateDealer != null ? formatINR(Number(p.rateDealer)) : "—"}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
+                          </span>
+                          <span>
+                            <span className="block text-xs text-muted-foreground">Corporate</span>
                             {p.rateCorporate != null ? formatINR(Number(p.rateCorporate)) : "—"}
-                          </TableCell>
-                          <TableCell className="text-right text-muted-foreground tabular-nums">
-                            {cost != null ? formatINR(cost) : "—"}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {m != null ? (
-                              <span
+                          </span>
+                        </span>
+                        <span className="mt-2 block">
+                          <MarginChip m={marginOf(p)} />
+                        </span>
+                      </button>
+                      <HideButton p={p} />
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Tablet & desktop: table */}
+                <div className="hidden md:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-muted/40 hover:bg-muted/40">
+                        <TableHead className="pl-4">Item</TableHead>
+                        <TableHead className="text-right">Walk-in</TableHead>
+                        <TableHead className="text-right">Dealer</TableHead>
+                        <TableHead className="text-right">Corporate</TableHead>
+                        <TableHead className="text-right">Cost</TableHead>
+                        <TableHead className="text-right">Margin</TableHead>
+                        <TableHead className="w-12 pr-4">
+                          <span className="sr-only">Visibility</span>
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {items.map((p) => {
+                        const cost = p.cost == null ? null : Number(p.cost);
+                        const m = marginOf(p);
+                        return (
+                          <TableRow
+                            key={p.id}
+                            className={cn("cursor-pointer", !p.active && "opacity-60")}
+                            onClick={() => setEditing(p)}
+                          >
+                            <TableCell className="pl-4">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setEditing(p);
+                                }}
                                 className={cn(
-                                  "rounded-md px-1.5 py-0.5 text-xs font-medium",
-                                  m < 25 ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700",
+                                  "flex min-h-6 items-center gap-2 rounded-sm text-left font-medium",
+                                  FOCUS,
                                 )}
                               >
-                                {m}%
-                              </span>
-                            ) : (
-                              "—"
-                            )}
-                          </TableCell>
-                          <TableCell className="pr-4 text-right">
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                              title={p.active ? "Hide from quotes" : "Show in quotes"}
-                              disabled={pending}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                start(async () => {
-                                  await toggleProduct(p.id, !p.active);
-                                  toast.success(p.active ? `Hidden “${p.name}”` : `Showing “${p.name}”`);
-                                });
-                              }}
-                            >
-                              {p.active ? <EyeOff /> : <Eye />}
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                </TableBody>
-              </Table>
-            </Card>
-          ))}
-          {cats.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No items match.</p>}
+                                {p.name}
+                                {p.isAddon && <Badge variant="secondary">add-on</Badge>}
+                                {!p.active && <Badge variant="outline">hidden</Badge>}
+                              </button>
+                              <div className="text-xs text-muted-foreground">{detailOf(p)}</div>
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">
+                              {formatINR(Number(p.rateRetail))}
+                              <span className="text-xs text-muted-foreground">/{unit(p)}</span>
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">
+                              {p.rateDealer != null ? formatINR(Number(p.rateDealer)) : "—"}
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">
+                              {p.rateCorporate != null ? formatINR(Number(p.rateCorporate)) : "—"}
+                            </TableCell>
+                            <TableCell className="text-right text-muted-foreground tabular-nums">
+                              {cost != null ? formatINR(cost) : "—"}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              {m != null ? (
+                                <span
+                                  className={cn(
+                                    "rounded-md px-1.5 py-0.5 text-xs font-medium",
+                                    m < 25 ? "bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300" : "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+                                  )}
+                                >
+                                  {m}%
+                                </span>
+                              ) : (
+                                "—"
+                              )}
+                            </TableCell>
+                            <TableCell className="pr-4 text-right">
+                              <HideButton p={p} />
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              </Card>
+            );
+          })}
+          {cats.length === 0 && (
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center">
+              <p className="text-sm text-muted-foreground">
+                {q.trim() ? <>Nothing in your rate card matches “{q.trim()}”.</> : "No items in this category yet."}
+              </p>
+              <Button onClick={() => setEditing({ isNew: true, name: q.trim() })}>
+                <Plus /> {q.trim() ? <>Add “{q.trim()}” as a new item</> : "Add item"}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         {editing && (
           <ProductDialog
-            key={editing === "new" ? "new" : editing.id}
-            product={editing === "new" ? null : editing}
+            key={editing.isNew ? "new" : editing.id}
+            product={editing.isNew ? null : editing}
+            initialName={editing.isNew ? editing.name : undefined}
             categories={allCats}
             onClose={() => setEditing(null)}
           />
@@ -189,10 +279,8 @@ function CategoryNav({ cats, products, value, onChange }) {
   const count = (c) => (c === "all" ? products.length : products.filter((p) => p.category === c).length);
   const items = [["all", "All items"], ...cats.map((c) => [c, c])];
   return (
-    <nav aria-label="Categories" className="lg:sticky lg:top-6 lg:self-start">
-      <p className="mb-2 hidden px-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase lg:block">
-        Categories
-      </p>
+    <nav aria-label="Categories" className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+      <p className="mb-2 hidden px-2 text-xs font-medium text-muted-foreground lg:block">Categories</p>
       <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0">
         {items.map(([k, label]) => {
           const on = value === k;
@@ -203,7 +291,8 @@ function CategoryNav({ cats, products, value, onChange }) {
               onClick={() => onChange(k)}
               aria-current={on ? "true" : undefined}
               className={cn(
-                "flex shrink-0 items-center justify-between gap-3 rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition",
+                "flex shrink-0 items-center justify-between gap-3 rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition max-md:min-h-11 max-md:px-4 max-md:text-sm",
+                FOCUS,
                 "lg:rounded-md lg:border-0 lg:px-2 lg:py-1.5 lg:text-sm lg:font-normal",
                 on
                   ? "border-primary/30 bg-primary/10 text-primary lg:border-transparent lg:bg-primary/10 lg:font-medium lg:text-primary"
@@ -211,9 +300,7 @@ function CategoryNav({ cats, products, value, onChange }) {
               )}
             >
               {label}
-              <span
-                className={cn("tabular-nums text-xs", on ? "lg:text-muted-foreground" : "text-muted-foreground")}
-              >
+              <span className={cn("tabular-nums text-xs", on ? "lg:text-muted-foreground" : "text-muted-foreground")}>
                 {count(k)}
               </span>
             </button>
@@ -292,7 +379,7 @@ function RateInput({ label, name, value, onChange, unitLabel, required, cost, mu
           <span
             className={cn(
               "font-medium",
-              margin < 20 ? "text-red-600" : margin < 35 ? "text-amber-600" : "text-emerald-600",
+              margin < 20 ? "text-red-600 dark:text-red-300" : margin < 35 ? "text-amber-600 dark:text-amber-300" : "text-emerald-600 dark:text-emerald-300",
             )}
           >
             {margin}% margin
@@ -303,7 +390,7 @@ function RateInput({ label, name, value, onChange, unitLabel, required, cost, mu
   );
 }
 
-function ProductDialog({ product: p, categories, onClose }) {
+function ProductDialog({ product: p, initialName, categories, onClose }) {
   const [state, action, pending] = useActionState(saveProduct, undefined);
   const v = (n) => (n == null ? "" : String(n));
   const [mode, setMode] = useState(p?.mode ?? "area");
@@ -343,7 +430,10 @@ function ProductDialog({ product: p, categories, onClose }) {
             : { label: `5 ${unitLabel || "units"}`, qty: 5 };
 
   return (
-    <DialogContent aria-describedby={undefined} className="flex max-h-[94vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl lg:max-w-5xl">
+    <DialogContent
+      aria-describedby={undefined}
+      className="flex max-h-[94vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl lg:max-w-5xl"
+    >
       <form action={action} className="flex min-h-0 flex-1 flex-col">
         <input type="hidden" name="id" value={p?.id ?? ""} />
         <input type="hidden" name="mode" value={mode} />
@@ -360,10 +450,14 @@ function ProductDialog({ product: p, categories, onClose }) {
             {/* 1. What */}
             <section>
               <SectionTitle n={1} title="What is it?" />
+              <Label htmlFor="pd-name" className="sr-only">
+                Item name
+              </Label>
               <Input
+                id="pd-name"
                 name="name"
                 required
-                defaultValue={p?.name}
+                defaultValue={p?.name ?? initialName}
                 placeholder="e.g. Star Flex — High Quality"
                 className="h-11 text-base font-medium"
                 autoFocus={!p}
@@ -377,8 +471,10 @@ function ProductDialog({ product: p, categories, onClose }) {
                       setCategory(c);
                       setNewCat(false);
                     }}
+                    aria-pressed={!newCat && category === c}
                     className={cn(
-                      "rounded-full border px-3 py-1 text-xs font-medium transition",
+                      "rounded-full border px-3 py-1 text-xs font-medium transition max-md:min-h-11 max-md:px-4 max-md:text-sm",
+                      FOCUS,
                       !newCat && category === c
                         ? "border-primary/30 bg-primary/10 text-primary"
                         : "text-foreground/80 hover:border-primary/30 hover:bg-primary/5",
@@ -393,7 +489,8 @@ function ProductDialog({ product: p, categories, onClose }) {
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                     placeholder="New category"
-                    className="h-7 w-36 rounded-full text-xs"
+                    aria-label="New category name"
+                    className="h-7 w-36 rounded-full text-xs max-md:h-11 max-md:text-base"
                   />
                 ) : (
                   <button
@@ -402,7 +499,10 @@ function ProductDialog({ product: p, categories, onClose }) {
                       setNewCat(true);
                       setCategory("");
                     }}
-                    className="flex items-center gap-1 rounded-full border border-dashed px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
+                    className={cn(
+                      "flex items-center gap-1 rounded-full border border-dashed px-3 py-1 text-xs text-muted-foreground hover:text-foreground max-md:min-h-11 max-md:px-4 max-md:text-sm",
+                      FOCUS,
+                    )}
                   >
                     <Plus className="size-3" /> New
                   </button>
@@ -440,7 +540,8 @@ function ProductDialog({ product: p, categories, onClose }) {
                       onClick={() => setMode(k)}
                       aria-pressed={on}
                       className={cn(
-                        "flex flex-col items-center gap-1.5 rounded-xl border px-1.5 py-2.5 text-center transition",
+                        "flex min-h-11 flex-col items-center gap-1.5 rounded-xl border px-1.5 py-2.5 text-center transition",
+                        FOCUS,
                         on
                           ? "border-primary/50 bg-primary/5 ring-3 ring-primary/15"
                           : "hover:border-primary/30 hover:bg-primary/[0.02]",
@@ -468,8 +569,10 @@ function ProductDialog({ product: p, categories, onClose }) {
                       key={x}
                       type="button"
                       onClick={() => setUnitLabel(x)}
+                      aria-pressed={unitLabel === x}
                       className={cn(
-                        "rounded-full border px-3 py-1 text-xs",
+                        "rounded-full border px-3 py-1 text-xs max-md:min-h-11 max-md:px-4 max-md:text-sm",
+                        FOCUS,
                         unitLabel === x
                           ? "border-primary/30 bg-primary/10 text-primary"
                           : "text-foreground/80 hover:border-primary/30 hover:bg-primary/5",
@@ -577,8 +680,10 @@ function ProductDialog({ product: p, categories, onClose }) {
                     key={g}
                     type="button"
                     onClick={() => setGst(String(g))}
+                    aria-pressed={gst === String(g)}
                     className={cn(
-                      "rounded-full border px-3 py-1 text-xs font-medium tabular-nums",
+                      "rounded-full border px-3 py-1 text-xs font-medium tabular-nums max-md:min-h-11 max-md:px-4 max-md:text-sm",
+                      FOCUS,
                       gst === String(g)
                         ? "border-primary/30 bg-primary/10 text-primary"
                         : "text-foreground/80 hover:border-primary/30 hover:bg-primary/5",
@@ -601,7 +706,10 @@ function ProductDialog({ product: p, categories, onClose }) {
               <button
                 type="button"
                 onClick={() => setAdvanced((a) => !a)}
-                className="mt-5 flex w-full items-center justify-between rounded-lg py-1 text-sm font-medium"
+                className={cn(
+                  "mt-5 flex min-h-9 w-full items-center justify-between rounded-lg py-1 text-sm font-medium max-md:min-h-11",
+                  FOCUS,
+                )}
                 aria-expanded={advanced}
               >
                 <span>

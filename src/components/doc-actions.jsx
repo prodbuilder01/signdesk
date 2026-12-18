@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, useTransition } from "react";
-import { Check, Copy, CopyPlus, FileOutput, Link2, MoreHorizontal, Pencil, Printer, Trash2 } from "lucide-react";
+import { Ban, Check, Copy, CopyPlus, FileOutput, Link2, MoreHorizontal, Pencil, Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { convertToInvoice, deleteDocument, recordPayment, setJobStatus, setQuoteStatus } from "@/app/actions";
+import { cancelInvoice, convertToInvoice, deleteDocument, deletePayment, recordPayment, setJobStatus, setQuoteStatus } from "@/app/actions";
 import { formatINR } from "@/lib/pricing";
 import { JOB_STATUSES as JOBS } from "@/lib/jobs";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,16 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 
 function WhatsAppIcon(props) {
@@ -30,7 +41,13 @@ function WhatsAppIcon(props) {
 }
 
 export function DocActions(props) {
+  const router = useRouter();
   const [pending, start] = useTransition();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [reason, setReason] = useState("");
+  const cancelled = props.status === "cancelled";
+  const isInvoice = props.kind === "invoice";
   const [copied, setCopied] = useState(false);
   const label = props.kind === "quote" ? "quotation" : "invoice";
   const msg =
@@ -51,7 +68,7 @@ export function DocActions(props) {
 
   return (
     <div className="no-print mb-6 flex flex-wrap items-center gap-2">
-      <Button asChild className="bg-[#25D366] text-white hover:bg-[#1fbf5b]">
+      <Button asChild className="bg-[#25D366] font-semibold text-[#063b1f] hover:bg-[#1fbf5b]">
         <a href={wa} target="_blank" rel="noopener noreferrer">
           <WhatsAppIcon className="size-4" /> WhatsApp
         </a>
@@ -62,15 +79,22 @@ export function DocActions(props) {
       <Button variant="outline" onClick={copy}>
         {copied ? <Check /> : <Link2 />} {copied ? "Copied" : "Copy link"}
       </Button>
-      <Button asChild variant="outline">
-        <Link href={`/app/documents/${props.id}/edit`}>
-          <Pencil /> Edit
-        </Link>
-      </Button>
+      {!cancelled && (
+        <Button asChild variant="outline">
+          <Link href={`/app/documents/${props.id}/edit`}>
+            <Pencil /> Edit
+          </Link>
+        </Button>
+      )}
 
       {props.kind === "quote" && (
         <>
-          <Button disabled={pending} onClick={() => start(() => convertToInvoice(props.id))}>
+          <Button disabled={pending} onClick={() =>
+              start(async () => {
+                const r = await convertToInvoice(props.id);
+                if (r?.error) toast.error(r.error, r.upgrade ? { action: { label: "See plans", onClick: () => router.push("/app/billing") } } : undefined);
+              })
+            }>
             <FileOutput /> Convert to invoice
           </Button>
           <Select
@@ -83,7 +107,7 @@ export function DocActions(props) {
               })
             }
           >
-            <SelectTrigger className="w-36">
+            <SelectTrigger className="w-36" aria-label="Quote status">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -94,9 +118,9 @@ export function DocActions(props) {
           </Select>
         </>
       )}
-      {props.kind === "invoice" && (
+      {isInvoice && !cancelled && (
         <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Job</span>
+          <span id="job-status-label" className="text-sm text-muted-foreground">Job</span>
           <Select
             value={props.jobStatus}
             disabled={pending}
@@ -107,7 +131,7 @@ export function DocActions(props) {
               })
             }
           >
-            <SelectTrigger className="w-36 capitalize">
+            <SelectTrigger className="w-36 capitalize" aria-labelledby="job-status-label">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -136,24 +160,134 @@ export function DocActions(props) {
           <DropdownMenuItem onSelect={copy}>
             <Copy /> Copy share link
           </DropdownMenuItem>
-          {props.canDelete && (
+          {props.canDelete && !isInvoice && (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                disabled={pending}
-                onSelect={() => {
-                  if (confirm(`Delete ${label} ${props.number}? This cannot be undone.`))
-                    start(() => deleteDocument(props.id));
-                }}
-              >
+              <DropdownMenuItem variant="destructive" disabled={pending} onSelect={() => setConfirmDelete(true)}>
                 <Trash2 /> Delete {label}
+              </DropdownMenuItem>
+            </>
+          )}
+          {props.canDelete && isInvoice && !cancelled && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" disabled={pending} onSelect={() => setConfirmCancel(true)}>
+                <Ban /> Cancel invoice
               </DropdownMenuItem>
             </>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {label} {props.number}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              It will be removed for good, including its share link. This can&apos;t be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep {label}</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" disabled={pending} onClick={() => start(() => deleteDocument(props.id))}>
+              Delete {label}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={confirmCancel} onOpenChange={setConfirmCancel}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel invoice {props.number}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The invoice keeps its number (GST needs an unbroken series) but is marked cancelled and removed from
+              sales and dues. {props.paid > 0 ? "Remove its payments first." : "This can't be undone."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="grid gap-1.5">
+            <Label htmlFor="cancel-reason" className="text-xs text-muted-foreground">Reason (optional)</Label>
+            <Input id="cancel-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Customer cancelled the order" maxLength={300} />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep invoice</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={pending || props.paid > 0}
+              onClick={() =>
+                start(async () => {
+                  const r = await cancelInvoice(props.id, reason);
+                  if (r?.error) toast.error(r.error);
+                  else toast.success(r.ok);
+                })
+              }
+            >
+              Cancel invoice
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
+  );
+}
+
+/** Payments recorded on an invoice, each removable (with confirmation) by the owner. */
+export function PaymentList({ payments, canRemove }) {
+  const [pending, start] = useTransition();
+  const [target, setTarget] = useState(null);
+  if (!payments.length) return null;
+  return (
+    <Card className="no-print mx-auto mt-6 max-w-4xl">
+      <CardHeader>
+        <CardTitle>Payments</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ul className="divide-y text-sm">
+          {payments.map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-3 py-2">
+              <span className="min-w-0">
+                {p.dateLabel} · <span className="uppercase">{p.method}</span>
+                {p.note ? ` · ${p.note}` : ""}
+              </span>
+              <span className="flex shrink-0 items-center gap-1">
+                <span className="tabular-nums">{formatINR(p.amount)}</span>
+                {canRemove && (
+                  <Button variant="ghost" size="icon-sm" aria-label={`Remove payment of ${formatINR(p.amount)}`} onClick={() => setTarget(p)}>
+                    <Trash2 />
+                  </Button>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+      <AlertDialog open={!!target} onOpenChange={(o) => !o && setTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove this payment?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {target && `${formatINR(target.amount)} by ${target.method.toUpperCase()} on ${target.dateLabel}`} will be removed and the
+              balance due goes back up. Record it again if it was entered wrong.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep payment</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={pending}
+              onClick={() =>
+                start(async () => {
+                  const r = await deletePayment(target.id);
+                  if (r?.error) toast.error(r.error);
+                  else toast.success(r.ok);
+                  setTarget(null);
+                })
+              }
+            >
+              Remove payment
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </Card>
   );
 }
 
@@ -173,8 +307,9 @@ export function PaymentForm({ documentId, balance }) {
         <form action={action} className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="documentId" value={documentId} />
           <div className="grid gap-1.5">
-            <Label className="text-xs text-muted-foreground">Amount (₹)</Label>
+            <Label htmlFor="pay-amount" className="text-xs text-muted-foreground">Amount (₹)</Label>
             <Input
+              id="pay-amount"
               key={balance}
               className="w-36"
               name="amount"
@@ -186,9 +321,9 @@ export function PaymentForm({ documentId, balance }) {
             />
           </div>
           <div className="grid gap-1.5">
-            <Label className="text-xs text-muted-foreground">Mode</Label>
+            <Label htmlFor="pay-mode" className="text-xs text-muted-foreground">Mode</Label>
             <Select name="method" defaultValue="upi">
-              <SelectTrigger className="w-32">
+              <SelectTrigger id="pay-mode" className="w-32">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -201,8 +336,8 @@ export function PaymentForm({ documentId, balance }) {
             </Select>
           </div>
           <div className="grid min-w-40 flex-1 gap-1.5">
-            <Label className="text-xs text-muted-foreground">Note</Label>
-            <Input name="note" placeholder="Advance / UTR no." />
+            <Label htmlFor="pay-note" className="text-xs text-muted-foreground">Note</Label>
+            <Input id="pay-note" name="note" placeholder="Advance / UTR no." />
           </div>
           <Button disabled={pending}>{pending ? "Saving…" : "Save payment"}</Button>
           {state?.error && <p className="w-full text-sm text-destructive">{state.error}</p>}

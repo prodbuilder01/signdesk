@@ -65,3 +65,23 @@ Minimums used (HIG): text ≥ 11pt mobile / 10pt desktop (default 17 / 13); cont
 3. H2 bottom tab bar + H7 builder redesign.
 4. C6 dark mode (largest change — token cleanup across 12 files).
 5. Medium/Low polish.
+
+---
+
+## Fix status — 18 Dec 2026
+
+Re-measured after fixes (desktop 1440 + phone 375, light and dark):
+
+| Check | Before | After |
+|---|---|---|
+| Text below 12px in the app | 14–48 per screen | **0** |
+| Low-contrast text in the app (light) | 1–7 per screen, worst 1.98:1 | **0** |
+| Low-contrast text in the app (dark) | dark mode didn't exist | **0** (buttons 7.6:1, blue text 7.9:1) |
+| Fields without a real label | up to 8 per screen | **0** |
+| Phone fields that zoom on tap | 17 (builder), 48 (setup) | **0** |
+| Phone tap targets under 44px (app) | 31 of 32 in builder | **0** (except checkboxes inside full-width clickable rows) |
+| Sideways scroll on phones | rate card | **none** |
+
+All Critical and High items fixed. Done from Medium/Low: M1 (delete dialog), M2 (undo after drag), M3 (sentence case), M4 (accessible chart), M5 (one typeface), M6 (skip optional setup steps), L1 (sidebar shortcut tooltip), L4 (empty search → "Add as new item").
+Not done: M7 (colour meanings — needs a product decision), L2 (pause illustration loops), L3 (website nav link height on desktop).
+Deliberately light-only: public website, printed invoice/quote, and setup flow (`.theme-light`).

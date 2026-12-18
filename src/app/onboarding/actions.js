@@ -98,6 +98,13 @@ export async function saveRates(_, fd) {
   await advance(org, 5);
 }
 
+/** "Skip for now" on optional steps (prices, payments): keep defaults and move on. */
+export async function skipStep(step) {
+  const { org } = await requireUser();
+  if (step === 4) await advance(org, 5);
+  if (step === 5) await advance(org, ONBOARDING_DONE, {}, "/app?welcome=1");
+}
+
 /** Step 5 — how you get paid. Finishes onboarding. */
 export async function savePayments(_, fd) {
   const { org } = await requireUser();

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpenText, ChevronsUpDown, FileText, KanbanSquare, LayoutDashboard, LogOut, Plus, ReceiptIndianRupee,
+  BookOpenText, ChevronsUpDown, CreditCard, FileText, KanbanSquare, LayoutDashboard, LogOut, Plus, ReceiptIndianRupee,
   Settings, Users,
 } from "lucide-react";
 import {
@@ -37,11 +37,16 @@ const GROUPS = [
       { href: "/app/rate-card", label: "Rate card", icon: BookOpenText },
       { href: "/app/customers", label: "Customers", icon: Users },
       { href: "/app/settings", label: "Settings", icon: Settings },
+      { href: "/app/billing", label: "Billing", icon: CreditCard },
     ],
   },
 ];
 
-export function AppSidebar({ shop, logo, user, counts, trialDays }) {
+/**
+ * `billing` (optional, from billingSummary()): { plan, trial, trialDaysLeft, used, limit }.
+ * Without it the card falls back to `trialDays` (0 = trial over → Free plan).
+ */
+export function AppSidebar({ shop, logo, user, counts, trialDays, billing }) {
   const path = usePathname();
   const initials = shop
     .split(/\s+/)
@@ -59,7 +64,7 @@ export function AppSidebar({ shop, logo, user, counts, trialDays }) {
               <Link href="/app">
                 <div className="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {logo ? <img src={logo} alt="" className="size-full bg-white object-contain" /> : initials}
+                  {logo ? <img src={logo} alt="" className="size-full bg-card object-contain" /> : initials}
                 </div>
                 <div className="grid flex-1 text-left leading-tight">
                   <span className="truncate text-sm font-semibold">{shop}</span>
@@ -107,18 +112,7 @@ export function AppSidebar({ shop, logo, user, counts, trialDays }) {
       </SidebarContent>
 
       <SidebarFooter>
-        {trialDays != null && (
-          <div className="rounded-lg border bg-background p-3 text-xs group-data-[collapsible=icon]:hidden">
-            <div className="flex items-center justify-between font-medium">
-              <span>Free trial</span>
-              <span className="text-muted-foreground">{trialDays} days left</span>
-            </div>
-            <Progress value={((14 - trialDays) / 14) * 100} className="mt-2 h-1.5" />
-            <Button asChild size="sm" variant="outline" className="mt-2.5 w-full">
-              <Link href="/pricing">Choose a plan</Link>
-            </Button>
-          </div>
-        )}
+        <PlanCard billing={billing} trialDays={trialDays} />
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
@@ -158,5 +152,48 @@ export function AppSidebar({ shop, logo, user, counts, trialDays }) {
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
+  );
+}
+
+function PlanCard({ billing, trialDays }) {
+  const trial = billing ? billing.trial : trialDays != null && trialDays > 0;
+  const onFree = billing ? billing.plan === "free" : trialDays === 0;
+  if (!trial && !onFree) return null;
+  const days = billing?.trialDaysLeft ?? trialDays;
+  return (
+    <div className="rounded-lg border bg-background p-3 text-xs group-data-[collapsible=icon]:hidden">
+      {trial ? (
+        <>
+          <div className="flex items-center justify-between font-medium">
+            <span>Pro trial</span>
+            <span className="text-muted-foreground">
+              {days} day{days === 1 ? "" : "s"} left
+            </span>
+          </div>
+          <Progress value={((14 - days) / 14) * 100} className="mt-2 h-1.5" aria-label={`${days} trial days left`} />
+        </>
+      ) : (
+        <>
+          <div className="flex items-center justify-between font-medium">
+            <span>Free plan</span>
+            {billing?.limit != null && (
+              <span className="text-muted-foreground tabular-nums">
+                {billing.used}/{billing.limit} invoices
+              </span>
+            )}
+          </div>
+          {billing?.limit != null && (
+            <Progress
+              value={Math.min(100, (billing.used / billing.limit) * 100)}
+              className="mt-2 h-1.5"
+              aria-label={`${billing.used} of ${billing.limit} free invoices used this month`}
+            />
+          )}
+        </>
+      )}
+      <Button asChild size="sm" variant="outline" className="mt-2.5 w-full">
+        <Link href="/app/billing">{trial ? "Choose a plan" : "Upgrade to Pro"}</Link>
+      </Button>
+    </div>
   );
 }

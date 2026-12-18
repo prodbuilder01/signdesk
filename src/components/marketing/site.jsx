@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { INK, MUTED, PillButton, marketingFont } from "./kit";
 
@@ -16,7 +15,7 @@ const NAV = [
 
 export function Logo({ className = "" }) {
   return (
-    <Link href="/" className={cn("flex items-center gap-2 font-semibold tracking-[-0.03em]", INK, className)}>
+    <Link href="/" className={cn("flex min-h-11 items-center gap-2 font-semibold tracking-[-0.03em]", INK, className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icon.svg" alt="" width={24} height={24} className="size-6 rounded-md" />
       <span className="text-[17px]">PrintFlow</span>
@@ -27,12 +26,8 @@ export function Logo({ className = "" }) {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40">
-      <Link href="/signup" className="group block bg-[#F7FAFC] py-1.5 text-center text-[13px] font-medium tracking-[-0.02em] text-primary">
-        Free rate-card setup for the first 50 shops
-        <ArrowRight className="ml-1 inline size-3.5 transition group-hover:translate-x-0.5" />
-      </Link>
       <div className="px-3">
-        <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-4 rounded-b-[20px] bg-[rgba(245,245,245,0.6)] px-4 shadow-[0_1px_2px_rgba(0,0,0,0.1)] backdrop-blur-xl sm:px-5">
+        <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-4 mt-2 rounded-[20px] bg-[rgba(245,245,245,0.6)] px-4 shadow-[0_1px_2px_rgba(0,0,0,0.1)] backdrop-blur-xl sm:px-5">
           <div className="flex items-center gap-8">
             <Logo />
             <nav className="hidden items-center gap-6 md:flex">
@@ -95,7 +90,7 @@ export function SiteFooter() {
           <p className={cn("max-w-xs text-sm leading-5 font-medium tracking-[-0.02em]", MUTED)}>
             Quoting, GST billing and job tracking for flex, signage and print shops in India.
           </p>
-          <a href={`mailto:${SUPPORT_EMAIL}`} className={cn("inline-block text-sm font-medium tracking-[-0.02em] hover:underline", INK)}>
+          <a href={`mailto:${SUPPORT_EMAIL}`} className={cn("inline-flex min-h-11 items-center text-sm font-medium tracking-[-0.02em] hover:underline md:min-h-0", INK)}>
             {SUPPORT_EMAIL}
           </a>
         </div>
@@ -114,7 +109,7 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="mx-auto flex max-w-[1040px] flex-col gap-2 border-t border-black/5 px-5 py-6 text-[13px] font-medium tracking-[-0.02em] text-[#8D8D8D] sm:flex-row sm:justify-between">
+      <div className="mx-auto flex max-w-[1040px] flex-col gap-2 border-t border-black/5 px-5 py-6 text-[13px] font-medium tracking-[-0.02em] text-[#5F6368] sm:flex-row sm:justify-between">
         <p>
           © {new Date().getFullYear()} {BUSINESS_NAME}. Made in India for Indian print shops.
         </p>
@@ -126,7 +121,7 @@ export function SiteFooter() {
 
 export function MarketingShell({ children }) {
   return (
-    <div className={cn(marketingFont.variable, "flex min-h-screen flex-col bg-[#F7FAFC] text-[#1E1E1E] antialiased [font-family:var(--font-mk),system-ui,sans-serif]")}>
+    <div className={cn(marketingFont.variable, "theme-light flex min-h-screen flex-col bg-[#F7FAFC] text-[#1E1E1E] antialiased font-sans")}>
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
@@ -169,7 +164,7 @@ export function LegalPage({ title, updated, children }) {
       <article className="mx-auto max-w-3xl px-5 py-14 sm:py-20">
         <h1 className={cn("text-[32px] leading-10 font-semibold tracking-[-0.03em] sm:text-[40px] sm:leading-[48px]", INK)}>{title}</h1>
         <p className={cn("mt-2 text-sm font-medium", MUTED)}>Last updated: {updated}</p>
-        <div className="mt-8 space-y-6 rounded-[20px] bg-white p-6 text-[15px] leading-7 text-[#1E1E1E]/80 sm:p-10 [&_a]:text-primary [&_a]:underline [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-[-0.02em] [&_h2]:text-[#1E1E1E] [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1.5">
+        <div className="mt-8 space-y-6 rounded-[20px] bg-white p-6 text-[15px] leading-7 text-[#1E1E1E] sm:p-10 [&_a]:text-primary [&_a]:underline [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-[-0.02em] [&_h2]:text-[#1E1E1E] [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1.5">
           {children}
         </div>
       </article>

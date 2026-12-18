@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Ban } from "lucide-react";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
@@ -6,7 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { balanceOf, getDoc } from "@/lib/data";
 import { baseUrl } from "@/lib/url";
 import { DocSheet } from "@/components/doc-sheet";
-import { DocActions, PaymentForm } from "@/components/doc-actions";
+import { DocActions, PaymentForm, PaymentList } from "@/components/doc-actions";
 import { ArrowLeft } from "lucide-react";
 import { Money, StatusBadge, fmtDate } from "@/components/ui";
 import { Badge } from "@/components/ui/badge";
@@ -36,7 +37,7 @@ export default async function DocPage({ params }) {
       <div className="no-print mb-4 flex flex-wrap items-center gap-3">
         <Link
           href={d.kind === "quote" ? "/app/quotes" : "/app/invoices"}
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-sm text-muted-foreground hover:text-foreground md:min-h-8"
         >
           <ArrowLeft className="size-4" /> {d.kind === "quote" ? "Quotes" : "Invoices"}
         </Link>
@@ -51,7 +52,7 @@ export default async function DocPage({ params }) {
           Margin{" "}
           <Money
             value={d.totals.margin}
-            className={d.totals.marginPct < 20 ? "font-medium text-red-600" : "font-medium text-emerald-700"}
+            className={d.totals.marginPct < 20 ? "font-medium text-red-600 dark:text-red-300" : "font-medium text-emerald-700 dark:text-emerald-300"}
           />{" "}
           ({d.totals.marginPct}%)
         </span>
@@ -68,30 +69,24 @@ export default async function DocPage({ params }) {
         total={d.totals.total}
         balance={balance}
         shopName={org.name}
-        canDelete={user.role === "owner" && !(d.kind === "invoice" && Number(d.paid) > 0)}
+        paid={Number(d.paid)}
+        canDelete={user.role === "owner"}
       />
-      {d.kind === "invoice" && <PaymentForm documentId={d.id} balance={balance} />}
-      <DocSheet org={org} doc={d} />
-      {pays.length > 0 && (
-        <Card className="no-print mx-auto mt-6 max-w-4xl">
-          <CardHeader>
-            <CardTitle>Payments</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="divide-y text-sm">
-              {pays.map((p) => (
-                <li key={p.id} className="flex justify-between py-2">
-                  <span>
-                    {fmtDate(p.date)} · <span className="uppercase">{p.method}</span>
-                    {p.note ? ` · ${p.note}` : ""}
-                  </span>
-                  <Money value={Number(p.amount)} />
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+      {d.status === "cancelled" && (
+        <div role="status" className="no-print mx-auto mb-6 flex max-w-4xl items-start gap-3 rounded-xl border bg-muted/50 p-4 text-sm">
+          <Ban className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <p>
+            <span className="font-medium">Cancelled on {fmtDate(d.cancelledAt)}.</span>{" "}
+            {d.cancelReason ? `Reason: ${d.cancelReason}. ` : ""}It keeps its number but doesn&apos;t count in sales or dues.
+          </p>
+        </div>
       )}
+      {d.kind === "invoice" && d.status !== "cancelled" && <PaymentForm documentId={d.id} balance={balance} />}
+      <DocSheet org={org} doc={d} />
+      <PaymentList
+        canRemove={user.role === "owner"}
+        payments={pays.map((p) => ({ id: p.id, amount: Number(p.amount), method: p.method, note: p.note, dateLabel: fmtDate(p.date) }))}
+      />
     </>
   );
 }

@@ -65,10 +65,10 @@ export function DocList({ docs, kind }) {
   return (
     <Card className="gap-0 overflow-hidden py-0">
       <div className="flex flex-wrap items-center gap-3 border-b p-3">
-        <Tabs value={filter} onValueChange={setFilter}>
-          <TabsList>
+        <Tabs value={filter} onValueChange={setFilter} className="max-sm:w-full">
+          <TabsList aria-label={`Filter ${kind}s`} className="max-md:h-[51px] max-sm:w-full">
             {FILTERS[kind].map(([v, l]) => (
-              <TabsTrigger key={v} value={v}>
+              <TabsTrigger key={v} value={v} className="max-md:px-3">
                 {l}
               </TabsTrigger>
             ))}
@@ -77,6 +77,8 @@ export function DocList({ docs, kind }) {
         <div className="relative ml-auto w-full sm:w-64">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            type="search"
+            aria-label={`Search ${kind}s`}
             className="pl-8"
             placeholder="Search number or customer"
             value={q}
@@ -84,7 +86,38 @@ export function DocList({ docs, kind }) {
           />
         </div>
       </div>
-      <Table>
+      {/* Phones: each document is one tappable card */}
+      <ul className="divide-y md:hidden">
+        {list.map((d) => (
+          <li key={d.id}>
+            <Link
+              href={`/app/documents/${d.id}`}
+              className="flex min-h-16 items-center justify-between gap-3 px-4 py-3 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+            >
+              <span className="min-w-0">
+                <span className="block truncate font-medium">{d.customer.name}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {d.number} · {fmtDate(d.date)}
+                </span>
+                <span className="mt-1.5 flex flex-wrap gap-1.5">
+                  <StatusBadge status={d.status} />
+                  {kind === "invoice" && <StatusBadge status={d.jobStatus} />}
+                </span>
+              </span>
+              <span className="shrink-0 text-right">
+                <Money value={d.total} className="block font-medium" />
+                {kind === "invoice" && d.balance > 0 && (
+                  <span className="text-xs font-medium text-amber-700 dark:text-amber-300">
+                    Due <Money value={d.balance} />
+                  </span>
+                )}
+              </span>
+            </Link>
+          </li>
+        ))}
+        {list.length === 0 && <li className="py-10 text-center text-sm text-muted-foreground">Nothing matches.</li>}
+      </ul>
+      <Table className="max-md:hidden">
         <TableHeader>
           <TableRow className="bg-muted/40 hover:bg-muted/40">
             <TableHead className="pl-4">Number</TableHead>
@@ -100,7 +133,11 @@ export function DocList({ docs, kind }) {
           {list.map((d) => (
             <TableRow key={d.id} className="cursor-pointer" onClick={() => router.push(`/app/documents/${d.id}`)}>
               <TableCell className="pl-4 font-medium">
-                <Link href={`/app/documents/${d.id}`} onClick={(e) => e.stopPropagation()} className="hover:underline">
+                <Link
+                  href={`/app/documents/${d.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex min-h-6 items-center rounded-sm hover:underline"
+                >
                   {d.number}
                 </Link>
               </TableCell>
@@ -123,7 +160,7 @@ export function DocList({ docs, kind }) {
               {kind === "invoice" && (
                 <TableCell className="pr-4 text-right">
                   {d.balance > 0 ? (
-                    <Money value={d.balance} className="font-medium text-amber-700" />
+                    <Money value={d.balance} className="font-medium text-amber-700 dark:text-amber-300" />
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}

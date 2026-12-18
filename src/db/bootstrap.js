@@ -48,4 +48,19 @@ export const BOOTSTRAP_SQL = [
   `UPDATE orgs SET onboarding_step = CASE WHEN onboarding_step >= 5 THEN 6 ELSE onboarding_step END, onboarding_v2 = true WHERE onboarding_v2 = false`,
   // Fabrication was removed as a job-board stage — those jobs go back to Printing.
   `UPDATE documents SET job_status = 'printing' WHERE job_status = 'fabrication'`,
+  // --- Trust & money basics (Dec 2026) ---
+  // 2. Invoices are cancelled, never deleted
+  `ALTER TABLE documents ADD COLUMN IF NOT EXISTS cancelled_at timestamp`,
+  `ALTER TABLE documents ADD COLUMN IF NOT EXISTS cancel_reason text`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS documents_org_number ON documents(org_id, kind, number)`,
+  // 3. Numbering restarts every financial year (April). Existing counters belong to the current FY.
+  `ALTER TABLE orgs ADD COLUMN IF NOT EXISTS invoice_fy text`,
+  `ALTER TABLE orgs ADD COLUMN IF NOT EXISTS quote_fy text`,
+  // 1. Password reset tokens (stored hashed)
+  `CREATE TABLE IF NOT EXISTS password_resets (
+    id text PRIMARY KEY, user_id text NOT NULL, expires_at timestamp NOT NULL, used_at timestamp,
+    created_at timestamp NOT NULL DEFAULT now())`,
+  // 7. Login / reset attempt throttling
+  `CREATE TABLE IF NOT EXISTS rate_limits (
+    key text PRIMARY KEY, count integer NOT NULL DEFAULT 0, window_start timestamp NOT NULL DEFAULT now())`,
 ];

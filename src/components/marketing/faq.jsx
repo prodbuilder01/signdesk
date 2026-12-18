@@ -43,9 +43,9 @@ export function Faq() {
         <details key={f.q} className="group py-4 [&_summary::-webkit-details-marker]:hidden">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium tracking-[-0.02em] text-[#1E1E1E]">
             {f.q}
-            <Plus className="size-4 shrink-0 text-[#8D8D8D] transition group-open:rotate-45" />
+            <Plus className="size-4 shrink-0 text-[#5F6368] transition group-open:rotate-45" />
           </summary>
-          <p className="mt-2 pr-8 text-sm leading-5 font-medium tracking-[-0.02em] text-[#8D8D8D]">{f.a}</p>
+          <p className="mt-2 pr-8 text-sm leading-5 font-medium tracking-[-0.02em] text-[#5F6368]">{f.a}</p>
         </details>
       ))}
     </div>

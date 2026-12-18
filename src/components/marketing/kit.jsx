@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
 
 /** Marketing-only typeface, scoped via a CSS variable on the marketing wrapper. */
-export const marketingFont = Inter({ subsets: ["latin"], variable: "--font-mk", display: "swap" });
+/** One typeface across site and app (HIG › Typography: minimize typefaces) — Geist from the root layout. */
+export const marketingFont = { variable: "" };
 
 export const INK = "text-[#1E1E1E]";
-export const MUTED = "text-[#8D8D8D]";
+export const MUTED = "text-[#5F6368]";
 
 /** Small accent pill above headings. */
 export function Eyebrow({ children, className }) {
@@ -20,7 +20,7 @@ export function Eyebrow({ children, className }) {
 /** Pill buttons: near-black primary with a hairline ring, ghost secondary, white for dark panels. */
 export function PillButton({ href, children, variant = "dark", size = "md", className, ...rest }) {
   const base = "inline-flex items-center justify-center gap-1.5 rounded-full font-medium tracking-[-0.02em] transition active:translate-y-px";
-  const sizes = { sm: "h-8 px-3.5 text-[13px]", md: "h-10 px-5 text-sm", lg: "h-12 px-6 text-[15px]" };
+  const sizes = { sm: "h-8 max-md:h-11 px-3.5 text-[13px]", md: "h-10 max-md:h-11 px-5 text-sm", lg: "h-12 px-6 text-[15px]" };
   const variants = {
     dark: "bg-[#0D111B] text-white shadow-[0_0_0_1px_#242628,0_1px_2px_rgba(27,28,29,0.48)] hover:bg-[#1b2030]",
     ghost: "text-[#1E1E1E]/70 hover:bg-black/[0.04] hover:text-[#1E1E1E]",
@@ -43,8 +43,8 @@ export function Tile({ className, children, as: As = "div", ...rest }) {
 }
 
 const TONES = {
-  blue: "bg-[#0098F2]/15 text-[#0098F2]",
-  violet: "bg-[#6C55FC]/15 text-[#6C55FC]",
+  blue: "bg-[#0098F2]/15 text-[#005A9E]",
+  violet: "bg-[#6C55FC]/15 text-[#4B33D6]",
   pink: "bg-[#F200C9]/12 text-[#C2009F]",
   green: "bg-emerald-500/15 text-emerald-600",
   amber: "bg-amber-500/15 text-amber-600",

@@ -31,22 +31,38 @@ export function JobBoard({ jobs: initial }) {
   );
   const active = jobs.find((j) => j.id === activeId);
 
-  function onDragEnd({ active, over }) {
+  /** Move a job optimistically; roll back on failure. Returns true when saved. */
+  function move(job, to, from) {
+    setJobs((js) => js.map((j) => (j.id === job.id ? { ...j, jobStatus: to } : j)));
+    return new Promise((resolve) =>
+      start(async () => {
+        try {
+          await setJobStatus(job.id, to);
+          resolve(true);
+        } catch {
+          setJobs((js) => js.map((j) => (j.id === job.id ? { ...j, jobStatus: from } : j)));
+          toast.error("Couldn't move that job — please try again");
+          resolve(false);
+        }
+      }),
+    );
+  }
+
+  async function onDragEnd({ active, over }) {
     setActiveId(null);
     if (!over) return;
     const to = String(over.id);
     const job = jobs.find((j) => j.id === active.id);
     if (!job || job.jobStatus === to) return;
     const from = job.jobStatus;
-    setJobs((js) => js.map((j) => (j.id === job.id ? { ...j, jobStatus: to } : j)));
-    start(async () => {
-      try {
-        await setJobStatus(job.id, to);
-      } catch {
-        setJobs((js) => js.map((j) => (j.id === job.id ? { ...j, jobStatus: from } : j)));
-        toast.error("Couldn't move that job — please try again");
-      }
-    });
+    if (await move(job, to, from)) {
+      // Actionable confirmation: lets people undo an accidental drop (HIG › Drag and drop).
+      toast(`${job.customer} moved to ${LABEL[to]}`, {
+        id: `job-${job.id}`,
+        duration: 5000,
+        action: { label: "Undo", onClick: () => move(job, from, to) },
+      });
+    }
   }
 
   return (
@@ -111,7 +127,13 @@ function Column({ status, jobs, dragging }) {
 function DraggableJob({ job }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: job.id });
   return (
-    <div ref={setNodeRef} {...listeners} {...attributes} className={cn("touch-none outline-none", isDragging && "opacity-30")}>
+    <div
+      ref={setNodeRef}
+      {...listeners}
+      {...attributes}
+      aria-label={`${job.customer}, ${job.number}, ${LABEL[job.jobStatus]}. Drag or press Space to move.`}
+      className={cn("touch-none rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50", isDragging && "opacity-30")}
+    >
       <JobCard job={job} />
     </div>
   );
@@ -126,10 +148,14 @@ function JobCard({ job, overlay }) {
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <Link href={`/app/documents/${job.id}`} className="min-w-0 truncate font-medium hover:underline" draggable={false}>
+        <Link
+          href={`/app/documents/${job.id}`}
+          className="-my-2.5 flex min-h-11 min-w-0 items-center truncate font-medium hover:underline md:my-0 md:block md:min-h-0"
+          draggable={false}
+        >
           {job.customer}
         </Link>
-        <GripVertical className="size-4 shrink-0 text-muted-foreground/50 group-hover:text-muted-foreground" aria-hidden />
+        <GripVertical className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground" aria-hidden />
       </div>
       <p className="text-xs text-muted-foreground">{job.number} · {job.date}</p>
       {job.lines.length > 0 && (
