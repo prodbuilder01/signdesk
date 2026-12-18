@@ -132,8 +132,8 @@ export default function Home() {
             in <span className="text-[#8FA3FF]">30 seconds.</span>
           </h1>
           <p style={{ "--rv-delay": "160ms" }} className={cn("pf-rise mt-5 max-w-[520px] text-[15px] leading-6", MUTED)}>
-            Flex, vinyl, UV, ACP, channel letters, LED and 3D, at the right price for walk-in and dealer customers. Turn it into a GST
-            invoice with a UPI QR and send it on WhatsApp.
+            Every print, signage and fabrication job, at the right price for walk-in and dealer customers. Turn it into a GST invoice
+            with a UPI QR and send it on WhatsApp.
           </p>
           <div style={{ "--rv-delay": "220ms" }} className={cn("pf-rise", "mt-8 flex flex-wrap gap-2")}>
             <PillButton href="/signup" size="lg">Start 14-day free trial</PillButton>
