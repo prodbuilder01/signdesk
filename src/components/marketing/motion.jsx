@@ -126,46 +126,41 @@ export function WordReveal({ text, from = 0, to = 1, dim = 0.16, className }) {
   );
 }
 
-/* ---------------- hero: framed window grows to full screen ---------------- */
+/* ---------------- hero: painting card grows to full screen ---------------- */
 
-export function HeroExpand({ chrome = "PrintFlow", caption, children }) {
+/**
+ * The hero "card": a painting (backdrop) with the app windows on top. It starts inset with rounded
+ * corners, then opens to full-bleed as you scroll; the windows settle slightly and a caption lights up.
+ */
+export function HeroExpand({ backdrop, caption, children }) {
   const e = seg(0, 0.55); // expansion
   return (
     <ScrollScene height="230vh" className="-mt-4 sm:-mt-8">
       <div
         className="absolute inset-0 bg-[#0B0B0B] will-change-[clip-path]"
         style={{
-          clipPath: `inset(calc((1 - ${e}) * 9%) calc((1 - ${e}) * max(20px, (100vw - 1080px) / 2)) calc((1 - ${e}) * 4%) round calc((1 - ${e}) * 14px))`,
+          clipPath: `inset(calc((1 - ${e}) * 8%) calc((1 - ${e}) * max(20px, (100vw - 1180px) / 2)) calc((1 - ${e}) * 6%) round calc((1 - ${e}) * 12px))`,
         }}
       >
-        {/* window chrome, fades away as it opens up */}
-        <div
-          className="absolute inset-x-0 top-[9%] z-10 flex h-9 items-center justify-center border-b border-white/[0.06] max-sm:top-[9.5%]"
-          style={{ opacity: `calc(1 - ${seg(0.15, 0.4)})`, marginInline: "max(20px, (100vw - 1080px) / 2)" }}
-          aria-hidden
-        >
-          <span className="absolute left-3 flex gap-1.5">
-            <i className="size-2.5 rounded-full bg-[#FF5F57]" />
-            <i className="size-2.5 rounded-full bg-[#FEBC2E]" />
-            <i className="size-2.5 rounded-full bg-[#28C840]" />
-          </span>
-          <span className="text-[12px] text-[#8B8B8B]">{chrome}</span>
+        <div className="absolute inset-0 will-change-transform" style={{ transform: `scale(calc(1.06 - ${e} * 0.06))` }}>
+          {backdrop}
         </div>
 
-        <div className="absolute inset-0 bg-[radial-gradient(90%_70%_at_50%_30%,#1C1C1C_0%,#0B0B0B_65%)]" />
-
-        {/* artwork: slight zoom-out as the frame opens */}
+        {/* windows */}
         <div
-          className="absolute inset-0 flex items-center justify-center px-6 will-change-transform"
-          style={{ transform: `scale(calc(1.08 - ${e} * 0.08)) translateY(calc(${seg(0.55, 1)} * -6%))` }}
+          className="absolute inset-0 flex items-center justify-center px-4 will-change-transform sm:px-10"
+          style={{
+            transform: `translateY(calc(${seg(0.55, 1)} * -6%)) scale(calc(0.96 + ${e} * 0.04 - ${seg(0.55, 1)} * 0.08))`,
+            opacity: `calc(1 - ${seg(0.52, 0.72)} * 0.8)`,
+          }}
         >
           <div className="w-full max-w-[1100px]">{children}</div>
         </div>
 
-        {/* caption fades in once the window is full screen */}
+        {/* caption fades in once the card is full screen */}
         {caption && (
-          <div className="absolute inset-x-0 bottom-[12%] px-5 text-center">
-            <p className="mx-auto max-w-[760px] text-[26px] leading-[1.2] tracking-[-0.02em] text-[#EDEDED] sm:text-[40px]">
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-5 pt-24 pb-[9vh] text-center">
+            <p className="mx-auto max-w-[760px] text-[26px] leading-[1.2] tracking-[-0.02em] text-white sm:text-[40px]">
               <WordReveal text={caption} from={0.55} to={0.92} dim={0} />
             </p>
           </div>

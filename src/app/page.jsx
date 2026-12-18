@@ -3,7 +3,8 @@ import { MarketingShell, SITE_URL } from "@/components/marketing/site";
 import { DocStack, EXAMPLE, computeExample, inr } from "@/components/marketing/quote-mockup";
 import { PlanCards, ComparisonTable } from "@/components/marketing/pricing-data";
 import { Faq, FAQS } from "@/components/marketing/faq";
-import { DIM, INK, Illo, IlloCard, MUTED, Mono, PillButton, SectionTitle, Two } from "@/components/marketing/kit";
+import { DIM, INK, Illo, IlloCard, MUTED, Mono, Painting, PillButton, SectionTitle, Two } from "@/components/marketing/kit";
+import { HeroMockup } from "@/components/marketing/hero-mockup";
 import { CountUp, HeroExpand, HorizontalGallery, Reveal, SlideText, Statement } from "@/components/marketing/motion";
 import { cn } from "@/lib/utils";
 
@@ -144,8 +145,8 @@ export default function Home() {
         </div>
       </section>
 
-      <HeroExpand caption="Built for every print shop that's done with the rate diary.">
-        <Illo name="hero-shop" ratio="16 / 9" alt="A print shop with a large-format flex printer printing a banner" priority />
+      <HeroExpand backdrop={<Painting />} caption="Built for every print shop that's done with the rate diary.">
+        <HeroMockup />
       </HeroExpand>
 
       {/* STATEMENT */}

@@ -168,3 +168,64 @@ export function WindowFrame({ title = BRAND, children, className }) {
     </div>
   );
 }
+
+/* ---------------- Hero painting ---------------- */
+
+const PAINTING_FILES = ["hero-painting.webp", "hero-painting.jpg", "hero-painting.png"];
+
+/**
+ * Full-bleed painting behind the hero windows. Drop a landscape painting into /public as
+ * hero-painting.(webp|jpg|png) and it is used automatically; until then a painted-style
+ * landscape is drawn in CSS (sky, distant ridges, hills, lake) with a canvas-grain overlay.
+ */
+export function Painting({ className }) {
+  const file = PAINTING_FILES.find((f) => {
+    try {
+      return fs.existsSync(path.join(process.cwd(), "public", f));
+    } catch {
+      return false;
+    }
+  });
+  return (
+    <div aria-hidden className={cn("absolute inset-0 overflow-hidden", className)}>
+      {file ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/${file}`} alt="" className="h-full w-full object-cover" fetchPriority="high" />
+      ) : (
+        <div
+          className="h-full w-full"
+          style={{
+            backgroundImage: [
+              // lake
+              "linear-gradient(180deg, transparent 72%, rgba(150,170,196,0.9) 74%, rgba(118,140,170,0.95) 84%, rgba(96,116,148,1) 100%)",
+              // near hills (left, green-olive)
+              "radial-gradient(48% 26% at 12% 74%, rgba(96,112,78,0.95), rgba(96,112,78,0) 70%)",
+              "radial-gradient(30% 18% at 30% 70%, rgba(120,128,92,0.85), rgba(120,128,92,0) 70%)",
+              // mid ridges (mauve)
+              "radial-gradient(40% 22% at 78% 62%, rgba(150,128,140,0.9), rgba(150,128,140,0) 70%)",
+              "radial-gradient(55% 20% at 55% 64%, rgba(170,150,160,0.8), rgba(170,150,160,0) 72%)",
+              // far mountains (cool grey-violet)
+              "radial-gradient(60% 18% at 70% 52%, rgba(178,172,190,0.85), rgba(178,172,190,0) 72%)",
+              "radial-gradient(45% 16% at 25% 54%, rgba(186,182,198,0.75), rgba(186,182,198,0) 72%)",
+              // clouds
+              "radial-gradient(30% 10% at 30% 22%, rgba(236,230,222,0.8), rgba(236,230,222,0) 70%)",
+              "radial-gradient(40% 12% at 72% 30%, rgba(228,222,216,0.7), rgba(228,222,216,0) 70%)",
+              // sky
+              "linear-gradient(180deg, #A9B4C6 0%, #C4C7D0 35%, #D6CFC8 55%, #C9C3C8 70%)",
+            ].join(","),
+          }}
+        />
+      )}
+      {/* canvas grain */}
+      <svg className="absolute inset-0 h-full w-full opacity-[0.35] mix-blend-overlay">
+        <filter id="pf-grain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+          <feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.9 0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#pf-grain)" />
+      </svg>
+      {/* soften so the windows read first */}
+      <div className="absolute inset-0 bg-black/10" />
+    </div>
+  );
+}
