@@ -3,7 +3,8 @@ import { MarketingShell, SITE_URL } from "@/components/marketing/site";
 import { DocStack, EXAMPLE, computeExample, inr } from "@/components/marketing/quote-mockup";
 import { PlanCards, ComparisonTable } from "@/components/marketing/pricing-data";
 import { Faq, FAQS } from "@/components/marketing/faq";
-import { DIM, INK, Illo, IlloCard, MUTED, Mono, PillButton, SectionTitle, Two, WindowFrame } from "@/components/marketing/kit";
+import { DIM, INK, Illo, IlloCard, MUTED, Mono, PillButton, SectionTitle, Two } from "@/components/marketing/kit";
+import { CountUp, HeroExpand, HorizontalGallery, Reveal, SlideText, Statement } from "@/components/marketing/motion";
 import { cn } from "@/lib/utils";
 
 export const metadata = {
@@ -106,7 +107,9 @@ function Breakdown({ tier }) {
         ))}
         <div className="flex items-baseline justify-between gap-3 border-t border-white/[0.08] pt-4">
           <dt className={INK}>Total (rounded)</dt>
-          <dd className={cn("text-[28px] leading-none font-normal tracking-[-0.03em] tabular-nums", INK)}>{inr(r.total, 0)}</dd>
+          <dd className={cn("text-[28px] leading-none font-normal tracking-[-0.03em] tabular-nums", INK)}>
+            <CountUp value={r.total} />
+          </dd>
         </div>
       </dl>
     </div>
@@ -121,58 +124,59 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([appJsonLd, faqJsonLd]) }} />
 
       {/* HERO */}
-      <section className={cn(WRAP, "pt-16 sm:pt-24")}>
+      <section className={cn(WRAP, "relative z-10 pt-16 pb-6 sm:pt-24")}>
         <div className="max-w-[640px]">
-          <h1 className={cn("text-[36px] leading-[1.1] font-normal tracking-[-0.025em] sm:text-[52px]", INK)}>
+          <Reveal as="h1" className={cn("text-[36px] leading-[1.1] font-normal tracking-[-0.025em] sm:text-[52px]", INK)}>
             Quote any signage job <br className="hidden sm:block" />
             in 30 seconds.
-          </h1>
-          <p className={cn("mt-5 max-w-[520px] text-[15px] leading-6", MUTED)}>
+          </Reveal>
+          <Reveal as="p" delay={120} className={cn("mt-5 max-w-[520px] text-[15px] leading-6", MUTED)}>
             Flex, vinyl, UV, ACP, channel letters, LED and 3D, at the right price for walk-in and dealer customers. Turn it into a GST
             invoice with a UPI QR and send it on WhatsApp.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-2">
+          </Reveal>
+          <Reveal delay={220} className="mt-8 flex flex-wrap gap-2">
             <PillButton href="/signup" size="lg">Start 14-day free trial</PillButton>
             <PillButton href="#example" size="lg" variant="dark">See a worked example</PillButton>
-          </div>
-          <p className="mt-5 font-mono text-[12px] text-[#8B8B8B]">No card needed · Works on any phone · GST ready</p>
+          </Reveal>
+          <Reveal as="p" delay={320} className="mt-5 font-mono text-[12px] text-[#8B8B8B]">
+            No card needed · Works on any phone · GST ready
+          </Reveal>
         </div>
-
-        <WindowFrame className="mt-14 sm:mt-20">
-          <div className="bg-[radial-gradient(120%_80%_at_50%_0%,#1A1A1A_0%,#0B0B0B_60%)] px-4 py-8 sm:px-12 sm:py-14">
-            <Illo name="hero-shop" ratio="16 / 9" alt="A print shop with a large-format flex printer printing a banner" priority />
-          </div>
-        </WindowFrame>
       </section>
+
+      <HeroExpand caption="Built for every print shop that's done with the rate diary.">
+        <Illo name="hero-shop" ratio="16 / 9" alt="A print shop with a large-format flex printer printing a banner" priority />
+      </HeroExpand>
 
       {/* STATEMENT */}
-      <section className={cn(WRAP, "py-28 sm:py-40")}>
-        <p className={cn("max-w-[820px] text-[26px] leading-[1.25] font-normal tracking-[-0.02em] sm:text-[36px]", DIM)}>
-          A calculator, a rate diary, and remembering who&apos;s a dealer.{" "}
-          <span className={INK}>That&apos;s how most print shops still quote.</span>
-        </p>
-        <p className={cn("mt-8 max-w-[560px] text-[15px] leading-6", MUTED)}>
-          We run a 10ft flex printer, a 6ft UV, vinyl, CNC and 3D printers. So we built the tool we wanted at our own counter.
-        </p>
-        <Mono className="mt-4 block">Founder, PrintFlow · runs a signage shop in India</Mono>
-      </section>
+      <Statement
+        lead="A calculator, a rate diary, and remembering who's a dealer. That's how most print shops still quote."
+        punch="Time to change that."
+        note={
+          <>
+            We run a 10ft flex printer, a 6ft UV, vinyl, CNC and 3D printers. So we built the tool we wanted at our own counter.
+            <Mono className="mt-3 block">Founder, PrintFlow · runs a signage shop in India</Mono>
+          </>
+        }
+      />
 
-      {/* WHO IT'S FOR */}
-      <section id="who" className={cn(WRAP, "scroll-mt-20 pb-28 sm:pb-36")}>
-        <SectionTitle title="Who it's for" count={`${WHO.length} of ${WHO.length}`} sub="Pricing that works the way signage is actually sold." />
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* WHO IT'S FOR — pinned, cards slide sideways */}
+      <section id="who" className="scroll-mt-20 py-16 md:py-0">
+        <HorizontalGallery
+          header={<SectionTitle title="Who it's for" count={`${WHO.length} of ${WHO.length}`} sub="Pricing that works the way signage is actually sold." />}
+        >
           {WHO.map((w) => (
             <IlloCard key={w.title} name={w.art} title={w.title}>
               <Two a={w.a} b={w.b} className="text-[13px] leading-5" />
             </IlloCard>
           ))}
-        </div>
+        </HorizontalGallery>
       </section>
 
       {/* RIGHT PRICE */}
-      <section className="border-y border-white/[0.06] bg-[#0B0B0B]">
+      <section className="mt-16 border-y border-white/[0.06] bg-[#0B0B0B] md:mt-0">
         <div className={cn(WRAP, "grid gap-12 py-24 sm:py-32 lg:grid-cols-[1fr_1fr]")}>
-          <div>
+          <Reveal from="left">
             <h2 className={cn("text-[32px] leading-[1.1] font-normal tracking-[-0.02em] sm:text-[44px]", INK)}>
               Right price.
               <br />
@@ -184,45 +188,52 @@ export default function Home() {
               b="Your dealer pays less than a walk-in, UV costs more than solvent, and a channel-letter job is part print, part fabrication, part LED. PrintFlow prices all of it from one rate card."
             />
             <PillButton href="/signup" className="mt-8">Make your first quote</PillButton>
-          </div>
-          <ol className="divide-y divide-white/[0.06] border-y border-white/[0.06] self-end">
+          </Reveal>
+          <ol className="self-end border-t border-white/[0.06]">
             {POINTS.map((p, i) => (
-              <li key={p} className="flex items-baseline gap-5 py-4">
+              <Reveal as="li" key={p} from="right" delay={i * 80} className="flex items-baseline gap-5 border-b border-white/[0.06] py-4">
                 <Mono>{String(i + 1).padStart(2, "0")}</Mono>
                 <span className="text-[15px] text-[#D4D4D4]">{p}</span>
-              </li>
+              </Reveal>
             ))}
           </ol>
         </div>
       </section>
 
       {/* FEATURES */}
-      <section id="features" className={cn(WRAP, "scroll-mt-20 py-28 sm:py-36")}>
-        <SectionTitle title="Features" count={`${FEATURES.length} of ${FEATURES.length}`} sub="Everything from the counter to delivery, built around how signage is priced in India." />
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f) => (
-            <IlloCard key={f.title} name={f.art} title={f.title}>
-              <Two a={f.a} b={f.b} className="text-[13px] leading-5" />
-            </IlloCard>
-          ))}
-        </div>
-
-        {/* Sharing row */}
-        <div className="mt-24 grid items-center gap-10 lg:grid-cols-2">
-          <div>
-            <h3 className={cn("text-[26px] leading-[1.2] font-normal tracking-[-0.02em] sm:text-[32px]", INK)}>
-              Send one link on WhatsApp.
-              <br />
-              <span className={DIM}>Get paid by UPI the same day.</span>
-            </h3>
-            <Two
-              className="mt-5 max-w-md text-[15px] leading-6"
-              a="Every invoice carries a UPI QR for the exact balance."
-              b="Customers scan with PhonePe, GPay or Paytm. Advances and part payments are tracked for you."
-            />
+      <section id="features" className="scroll-mt-20 pt-24 sm:pt-32">
+        <SlideText>Everything from the counter to delivery.</SlideText>
+        <div className={cn(WRAP, "pt-16 pb-28 sm:pb-36")}>
+          <Reveal>
+            <SectionTitle title="Features" count={`${FEATURES.length} of ${FEATURES.length}`} sub="Built around how signage is priced in India." />
+          </Reveal>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f, i) => (
+              <Reveal key={f.title} delay={(i % 3) * 110}>
+                <IlloCard name={f.art} title={f.title} className="h-full">
+                  <Two a={f.a} b={f.b} className="text-[13px] leading-5" />
+                </IlloCard>
+              </Reveal>
+            ))}
           </div>
-          <div className="rounded-[14px] border border-white/[0.08] bg-[#121212] p-8">
-            <Illo name="share-phone" alt="A phone sharing a quote link in a chat" />
+
+          {/* Sharing row */}
+          <div className="mt-28 grid items-center gap-10 lg:grid-cols-2">
+            <Reveal from="left">
+              <h3 className={cn("text-[26px] leading-[1.2] font-normal tracking-[-0.02em] sm:text-[32px]", INK)}>
+                Send one link on WhatsApp.
+                <br />
+                <span className={DIM}>Get paid by UPI the same day.</span>
+              </h3>
+              <Two
+                className="mt-5 max-w-md text-[15px] leading-6"
+                a="Every invoice carries a UPI QR for the exact balance."
+                b="Customers scan with PhonePe, GPay or Paytm. Advances and part payments are tracked for you."
+              />
+            </Reveal>
+            <Reveal from="right" delay={120} className="rounded-[14px] border border-white/[0.08] bg-[#121212] p-8">
+              <Illo name="share-phone" alt="A phone sharing a quote link in a chat" />
+            </Reveal>
           </div>
         </div>
       </section>
@@ -230,11 +241,13 @@ export default function Home() {
       {/* WORKED EXAMPLE */}
       <section id="example" className="scroll-mt-20 border-t border-white/[0.06]">
         <div className={cn(WRAP, "py-28 sm:py-36")}>
-          <SectionTitle
-            title="Same banner. Two customers. Two right prices."
-            sub="A 10 × 4 ft flex banner with eyelets on all sides. Pick the customer and PrintFlow applies their rate to the print and the eyelets, adds 18% GST and rounds the total."
-          />
-          <div className="mt-10 overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212]">
+          <Reveal>
+            <SectionTitle
+              title="Same banner. Two customers. Two right prices."
+              sub="A 10 × 4 ft flex banner with eyelets on all sides. Pick the customer and PrintFlow applies their rate to the print and the eyelets, adds 18% GST and rounds the total."
+            />
+          </Reveal>
+          <Reveal delay={120} className="mt-10 overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212]">
             <div className="border-b border-white/[0.06] px-6 py-8 sm:px-16">
               <Illo name="example-banner" ratio="12 / 7" alt="A 10 by 4 ft banner with eyelets and dimension lines" className="mx-auto max-w-[720px]" />
             </div>
@@ -242,52 +255,61 @@ export default function Home() {
               <Breakdown tier="walkin" />
               <Breakdown tier="dealer" />
             </div>
-          </div>
+          </Reveal>
           <p className="mt-4 flex items-center gap-1.5 font-mono text-[12px] text-[#8B8B8B]">
             <Calculator className="size-3.5" aria-hidden /> Illustrative rates. You set your own for every material, machine, quality and price list.
           </p>
-          <DocStack className="mt-16" />
+          <Reveal>
+            <DocStack className="mt-16" />
+          </Reveal>
         </div>
       </section>
 
       {/* PRICING */}
-      <section id="pricing" className="scroll-mt-20 border-t border-white/[0.06] bg-[#0B0B0B]">
-        <div className={cn(WRAP, "py-28 sm:py-36")}>
-          <SectionTitle title="Membership." sub="Less than one flex banner a month. Start with a 14-day free trial of Pro, no card needed." />
-          <div className="mt-10">
+      <section id="pricing" className="scroll-mt-20 border-t border-white/[0.06] bg-[#0B0B0B] pt-24 sm:pt-32">
+        <SlideText reverse className="text-[#6E6E6E]">Less than one flex banner a month.</SlideText>
+        <div className={cn(WRAP, "pt-16 pb-28 sm:pb-36")}>
+          <Reveal>
+            <SectionTitle title="Membership." sub="Start with a 14-day free trial of Pro, no card needed." />
+          </Reveal>
+          <Reveal delay={120} className="mt-10">
             <PlanCards />
-          </div>
-          <div className="mt-20">
+          </Reveal>
+          <Reveal className="mt-20">
             <h3 className={cn("mb-6 text-[22px] font-normal tracking-[-0.02em]", INK)}>PrintFlow vs typical billing apps</h3>
             <ComparisonTable />
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* FAQ */}
       <section id="faq" className={cn(WRAP, "grid scroll-mt-20 gap-10 py-28 sm:py-36 lg:grid-cols-[1fr_1.6fr]")}>
-        <SectionTitle title="Answers" sub="Questions shop owners ask us at the counter." />
-        <Faq />
+        <Reveal from="left">
+          <SectionTitle title="Answers" sub="Questions shop owners ask us at the counter." />
+        </Reveal>
+        <Reveal delay={120}>
+          <Faq />
+        </Reveal>
       </section>
 
       {/* FINAL CTA */}
       <section className="border-t border-white/[0.06]">
         <div className={cn(WRAP, "pt-28 pb-10 text-center sm:pt-36")}>
-          <h2 className={cn("mx-auto max-w-[620px] text-[34px] leading-[1.1] font-normal tracking-[-0.025em] sm:text-[48px]", INK)}>
+          <Reveal as="h2" className={cn("mx-auto max-w-[620px] text-[34px] leading-[1.1] font-normal tracking-[-0.025em] sm:text-[48px]", INK)}>
             Your counter
             <br />
             has a system now.
-          </h2>
-          <p className={cn("mx-auto mt-5 max-w-md text-[15px] leading-6", MUTED)}>
+          </Reveal>
+          <Reveal as="p" delay={100} className={cn("mx-auto mt-5 max-w-md text-[15px] leading-6", MUTED)}>
             Set up your rate card once. Quote every job in seconds, at the right price, with your margin in view.
-          </p>
-          <div className="mt-8 flex justify-center gap-2">
+          </Reveal>
+          <Reveal delay={200} className="mt-8 flex justify-center gap-2">
             <PillButton href="/signup" size="lg">Start 14-day free trial</PillButton>
             <PillButton href="/pricing" size="lg" variant="dark">See pricing</PillButton>
-          </div>
-          <div className="mx-auto mt-16 max-w-[1000px]">
+          </Reveal>
+          <Reveal delay={300} className="mx-auto mt-16 max-w-[1000px]">
             <Illo name="cta-storefront" ratio="16 / 7" alt="A row of shopfronts with signboards" />
-          </div>
+          </Reveal>
         </div>
       </section>
     </MarketingShell>

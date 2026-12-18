@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { BRAND, INK, MUTED, PillButton } from "./kit";
+import { HeaderFrame } from "./motion";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://printflow.in";
 export const SUPPORT_EMAIL = "support@printflow.in";
@@ -25,32 +26,30 @@ export function Logo({ className = "" }) {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#0E0E0E]/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[1120px] items-center justify-between gap-4 px-5">
-        <div className="flex items-center gap-8">
-          <Logo />
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-            {NAV.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                className="inline-flex h-8 items-center rounded-[4px] px-2.5 text-[12px] text-[#A1A1A1] transition-colors hover:bg-white/[0.05] hover:text-[#EDEDED]"
-              >
-                {n.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-        <div className="flex items-center gap-2">
-          <PillButton href="/login" variant="dark" size="sm" className="hidden sm:inline-flex">
-            Log in
-          </PillButton>
-          <PillButton href="/signup" size="sm">
-            Start free trial
-          </PillButton>
-        </div>
+    <HeaderFrame>
+      <div className="flex items-center gap-6">
+        <Logo />
+        <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex">
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              className="inline-flex h-8 items-center rounded-[4px] px-2.5 text-[12px] text-[#A1A1A1] transition-colors hover:bg-white/[0.05] hover:text-[#EDEDED]"
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
       </div>
-    </header>
+      <div className="flex items-center gap-2">
+        <PillButton href="/login" variant="dark" size="sm" className="hidden sm:inline-flex">
+          Log in
+        </PillButton>
+        <PillButton href="/signup" size="sm">
+          Start free trial
+        </PillButton>
+      </div>
+    </HeaderFrame>
   );
 }
 

@@ -242,3 +242,26 @@
     border-radius: 6px;
   }
 }
+/* Marketing: reveal-on-enter (see components/marketing/motion.jsx) */
+.pf-reveal {
+  opacity: 0;
+  transform: translate3d(var(--rv-from, 0, 28px), 0);
+  filter: blur(8px);
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--rv-delay, 0ms),
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--rv-delay, 0ms),
+    filter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--rv-delay, 0ms);
+}
+.pf-reveal[data-shown] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}
