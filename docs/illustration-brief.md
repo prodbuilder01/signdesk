@@ -25,7 +25,7 @@ Dark mode: because there are only two colours, I'll swap them in code (grey → 
 |---|---|---|---|
 | `hero-shop.svg` | 1600 × 900 | Wide scene of a print shop: a 10 ft large-format flex printer with a banner rolling out the front, a vinyl roll on a stand beside it, a small counter with a phone lying on it | The banner coming out of the printer |
 
-## B. Features — 6 cards (full prompts: `docs/illustration-dna.md`)
+## B. Features — 6 cards: DONE as live Hairline figures (`public/hairline/*.js`), no SVGs needed
 
 | File | Size | What it shows | Accent |
 |---|---|---|---|

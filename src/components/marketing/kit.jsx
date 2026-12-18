@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { HairlineFigure } from "@/components/marketing/hairline-figure";
 
 /**
  * Marketing design kit — dark, hairline, editorial (save.design-inspired).
@@ -153,7 +154,7 @@ function IsoGrid() {
 }
 
 /** Card with an illustration on top and a hairline-separated caption strip below (reference card layout). */
-export function IlloCard({ name, title, children, ratio = "4 / 3", className }) {
+export function IlloCard({ name, figure, alt, title, children, ratio = "4 / 3", className }) {
   return (
     <article
       className={cn(
@@ -162,11 +163,15 @@ export function IlloCard({ name, title, children, ratio = "4 / 3", className }) 
       )}
     >
       <div className="px-6 pt-6 pb-4">
-        <Illo
-          name={name}
-          ratio={ratio}
-          className="transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
-        />
+        {figure ? (
+          <HairlineFigure name={figure} label={alt || title} />
+        ) : (
+          <Illo
+            name={name}
+            ratio={ratio}
+            className="transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
+          />
+        )}
       </div>
       <div className="border-t border-white/[0.06] px-5 py-4">
         <h3 className={cn("text-[15px] font-medium tracking-[-0.01em]", INK)}>{title}</h3>

@@ -60,36 +60,42 @@ const POINTS = [
 const FEATURES = [
   {
     art: "feat-rate-matrix",
+    fig: "rates",
     title: "Rate matrix",
     a: "Material × machine × print quality.",
     b: "Star flex on the 10ft solvent is a different rate from the 6ft UV. PrintFlow knows that.",
   },
   {
     art: "feat-price-lists",
+    fig: "tags",
     title: "Customer price lists",
     a: "Set walk-in, dealer and corporate rates once.",
     b: "Pick the customer and every line uses the right one.",
   },
   {
     art: "feat-measure",
+    fig: "tape",
     title: "Every way you charge",
     a: "Area, perimeter, length, piece or measure.",
     b: "Frames by running ft, fabrication by the hour, 3D by the gram.",
   },
   {
     art: "feat-margin",
+    fig: "scale",
     title: "Live profit margin",
     a: "Add your costs once.",
     b: "Each quote shows what you actually earn before you send it.",
   },
   {
     art: "feat-invoice",
+    fig: "billbook",
     title: "GST invoices done right",
     a: "HSN/SAC, place of supply, amount in words.",
     b: "Tax invoice or simple bill, with a UPI QR for the balance.",
   },
   {
     art: "feat-job-board",
+    fig: "belt",
     title: "Job board",
     a: "New → design → printing → ready → delivered.",
     b: "Drag a card and the whole shop knows what's next.",
@@ -212,7 +218,7 @@ export default function Home() {
           header={<SectionTitle title="Features" sub="Built around how signage is actually priced." />}
         >
           {FEATURES.map((f) => (
-            <IlloCard key={f.title} name={f.art} title={f.title} className="h-full">
+            <IlloCard key={f.title} name={f.art} figure={f.fig} title={f.title} className="h-full">
               <Two a={f.a} b={f.b} className="text-[13px] leading-5" />
             </IlloCard>
           ))}

@@ -1,0 +1,99 @@
+"use client";
+
+/**
+ * A live Hairline figure (isometric line drawing that answers the pointer), drawn by the
+ * Hairline kernel (MIT, lucasmarkes/hairline) from /public/hairline/<name>.js.
+ * The kernel is a plain script that defines window.HL; each figure file calls
+ * hairline({ name, mount, range, … }) once, and is run in its own scope.
+ */
+
+import { useEffect, useRef } from "react";
+import { cn } from "@/lib/utils";
+
+const figures = {};
+let kernel;
+
+function load(name) {
+  kernel ||= new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "/hairline/kernel.js";
+    s.async = true;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+  // Each figure runs in its own function scope: they all declare the same top-level names.
+  figures[name] ||= kernel
+    .then(() => fetch(`/hairline/${name}.js`))
+    .then((r) => r.text())
+    .then((code) => {
+      let fig;
+      new Function("HL", "hairline", code)(window.HL, (f) => (fig = f));
+      return fig;
+    });
+  return figures[name];
+}
+
+// Site palette: plates match the card, the one highlight is the brand accent tint.
+const THEME = {
+  "--hairline-plate": "#121212",
+  "--hairline-edge": "#6A6A70",
+  "--hairline-mid": "#46464C",
+  "--hairline-lo": "#2E2E33",
+  "--hairline-hi": "#8FA3FF",
+  "--hairline-stroke": "1",
+};
+
+export function HairlineFigure({ name, label, className }) {
+  const stage = useRef(null);
+  const readout = useRef(null);
+
+  useEffect(() => {
+    let alive = true;
+    let handle;
+    const el = stage.current;
+    load(name).then((fig) => {
+      if (!alive || !el) return;
+      const HL = window.HL;
+      HL.inject(document);
+      el.setAttribute("data-hairline", fig.name);
+      const svg = HL.mk("svg", { viewBox: "0 0 400 320", "aria-hidden": "true" }, el);
+      const read = {
+        text: "rest",
+        get textContent() {
+          return this.text;
+        },
+        set textContent(v) {
+          this.text = v == null ? "" : String(v);
+          if (readout.current) readout.current.textContent = this.text;
+        },
+      };
+      handle = fig.mount({ stage: el, svg, read }, fig.range[1]);
+    });
+    return () => {
+      alive = false;
+      handle?.destroy();
+      el?.querySelector("svg")?.remove();
+    };
+  }, [name]);
+
+  return (
+    <div className={cn("relative", className)}>
+      <div
+        ref={stage}
+        role="img"
+        aria-label={label}
+        data-hairline-theme="dark"
+        className="relative w-full"
+        style={{ aspectRatio: "5 / 4", ...THEME }}
+      />
+      <span
+        ref={readout}
+        aria-hidden
+        className="pointer-events-none absolute top-0 right-0 font-mono text-[11px] text-[#8B8B8B] tabular-nums"
+      >
+        rest
+      </span>
+    </div>
+  );
+}
