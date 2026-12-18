@@ -155,7 +155,7 @@ export default function Home() {
         punch="Time to change that."
         note={
           <>
-            Billing was the problem we kept putting off. Every quote and invoice meant hours of manual work, time that should have gone into the jobs themselves. So I built the tool I wished we had at our own counter.
+            Billing was the problem we kept putting off. Every quote and invoice meant working it out by hand, and that time added up. So I built the tool I wished we had at our own counter.
             <Mono className="mt-3 block">Founder, PrintFlow · runs a signage shop in India</Mono>
           </>
         }
