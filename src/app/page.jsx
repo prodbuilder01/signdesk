@@ -249,13 +249,7 @@ export default function Home() {
       {/* WHO IT'S FOR — pinned, cards slide sideways */}
       <section id="who" className="scroll-mt-20 py-16 md:py-0">
         <HorizontalGallery
-          header={
-            <SectionTitle
-              title="Who it's for"
-              count={`${WHO.length} of ${WHO.length}`}
-              sub="Pricing that works the way signage is actually sold."
-            />
-          }
+          header={<SectionTitle title="Who it's for" sub="Pricing that works the way signage is actually sold." />}
         >
           {WHO.map((w) => (
             <IlloCard key={w.title} name={w.art} title={w.title}>
@@ -305,11 +299,7 @@ export default function Home() {
         <SlideText>Everything from the counter to delivery.</SlideText>
         <div className={cn(WRAP, "pt-16 pb-28 sm:pb-36")}>
           <Reveal>
-            <SectionTitle
-              title="Features"
-              count={`${FEATURES.length} of ${FEATURES.length}`}
-              sub="Built around how signage is priced in India."
-            />
+            <SectionTitle title="Features" sub="Built around how signage is priced in India." />
           </Reveal>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f, i) => (
