@@ -44,7 +44,7 @@ const THEME = {
   "--hairline-stroke": "1",
 };
 
-export function HairlineFigure({ name, label, className }) {
+export function HairlineFigure({ name, label, crop, className }) {
   const stage = useRef(null);
 
   useEffect(() => {
@@ -86,15 +86,24 @@ export function HairlineFigure({ name, label, className }) {
     };
   }, [name]);
 
+  // crop = [x, y, w, h] in the figure's 400 × 320 viewBox: shows only that window, scaled to fill
+  // the width. The whole stage is still there (clipped), so the pointer maps exactly as before.
+  const [cx, cy, cw, ch] = crop || [0, 0, 400, 320];
   return (
-    <div className={cn("relative", className)}>
+    <div className={cn("relative overflow-hidden", className)} style={{ aspectRatio: `${cw} / ${ch}` }}>
       <div
         ref={stage}
         role="img"
         aria-label={label}
         data-hairline-theme="dark"
-        className="relative w-full"
-        style={{ aspectRatio: "5 / 4", ...THEME }}
+        className="relative"
+        style={{
+          width: `${(400 / cw) * 100}%`,
+          marginLeft: `${(-cx / cw) * 100}%`,
+          marginTop: `${(-cy / cw) * 100}%`,
+          aspectRatio: "5 / 4",
+          ...THEME,
+        }}
       />
     </div>
   );

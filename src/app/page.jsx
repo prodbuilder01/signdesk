@@ -3,17 +3,7 @@ import { MarketingShell, SITE_URL } from "@/components/marketing/site";
 import { EXAMPLE, computeExample, inr } from "@/components/marketing/quote-mockup";
 import { PlanCards, ComparisonTable } from "@/components/marketing/pricing-data";
 import { Faq, FAQS } from "@/components/marketing/faq";
-import {
-  DIM,
-  INK,
-  IlloCard,
-  MUTED,
-  Mono,
-  Painting,
-  PillButton,
-  SectionTitle,
-  Two,
-} from "@/components/marketing/kit";
+import { DIM, INK, IlloCard, MUTED, Mono, Painting, PillButton, SectionTitle, Two } from "@/components/marketing/kit";
 import { HeroMockup } from "@/components/marketing/hero-mockup";
 import { HairlineFigure } from "@/components/marketing/hairline-figure";
 import { CountUp, HeroExpand, HorizontalGallery, Reveal, SlideText, Statement } from "@/components/marketing/motion";
@@ -302,7 +292,8 @@ export default function Home() {
               <HairlineFigure
                 name="banner"
                 label="A 10 by 4 ft flex banner ruled into 40 square feet, with eyelets and dimension lines"
-                className="mx-auto max-w-[560px]"
+                crop={[44, 50, 312, 200]}
+                className="mx-auto max-w-[1000px]"
               />
             </div>
             <div className="grid divide-y divide-white/[0.06] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
