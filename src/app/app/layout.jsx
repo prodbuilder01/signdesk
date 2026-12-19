@@ -7,6 +7,7 @@ import { billingSummary } from "@/lib/plan";
 import { DesktopSidebarToggle, MobileTabBar } from "@/components/mobile-tab-bar";
 import { ONBOARDING_DONE } from "@/lib/seed";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { SpotlightIconButton, SpotlightProvider } from "@/components/spotlight";
 
 // Let the bottom tab bar extend under the iPhone home indicator (padded via safe-area insets).
 export const viewport = { viewportFit: "cover" };
@@ -25,24 +26,36 @@ export default async function AppLayout({ children }) {
 
   return (
     <SidebarProvider defaultOpen={open}>
-      <div className="no-print contents">
-        <AppSidebar shop={org.name} logo={org.logo} user={{ name: user.name, email: user.email }} counts={counts} trialDays={daysLeft(org.plan, org.planRenewsAt)} billing={await billingSummary(org)} />
-      </div>
-      <SidebarInset>
-        {/* Phones: slim title bar — navigation lives in the bottom tab bar. */}
-        <header className="no-print flex h-12 shrink-0 items-center gap-2 border-b px-4 md:hidden">
-          {org.logo && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={org.logo} alt="" className="size-6 rounded-md bg-card object-contain" />
-          )}
-          <span className="truncate text-sm font-semibold">{org.name}</span>
-        </header>
-        <div className="no-print hidden px-6 pt-3 md:block">
-          <DesktopSidebarToggle />
+      <SpotlightProvider>
+        <div className="no-print contents">
+          <AppSidebar
+            shop={org.name}
+            logo={org.logo}
+            user={{ name: user.name, email: user.email }}
+            counts={counts}
+            trialDays={daysLeft(org.plan, org.planRenewsAt)}
+            billing={await billingSummary(org)}
+          />
         </div>
-        <div className="flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pt-2 md:pb-8">{children}</div>
-      </SidebarInset>
-      <MobileTabBar counts={counts} />
+        <SidebarInset>
+          {/* Phones: slim title bar — navigation lives in the bottom tab bar. */}
+          <header className="no-print flex h-12 shrink-0 items-center gap-2 border-b px-4 md:hidden">
+            {org.logo && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={org.logo} alt="" className="size-6 rounded-md bg-card object-contain" />
+            )}
+            <span className="flex-1 truncate text-sm font-semibold">{org.name}</span>
+            <SpotlightIconButton className="-mr-2" />
+          </header>
+          <div className="no-print hidden px-6 pt-3 md:block">
+            <DesktopSidebarToggle />
+          </div>
+          <div className="flex-1 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pt-2 md:pb-8">
+            {children}
+          </div>
+        </SidebarInset>
+        <MobileTabBar counts={counts} />
+      </SpotlightProvider>
     </SidebarProvider>
   );
 }

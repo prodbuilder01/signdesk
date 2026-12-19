@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpenText, ChevronsUpDown, CreditCard, FileText, KanbanSquare, LayoutDashboard, LogOut, Plus, ReceiptIndianRupee,
+  BookOpenText, ChevronsUpDown, CreditCard, FileText, KanbanSquare, LayoutDashboard, LogOut, ReceiptIndianRupee, Search,
   Settings, Users,
 } from "lucide-react";
 import {
@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { logout } from "@/app/actions";
+import { ShortcutHint, useSpotlight } from "@/components/spotlight";
 
 const GROUPS = [
   {
@@ -74,12 +75,7 @@ export function AppSidebar({ shop, logo, user, counts, trialDays, billing }) {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem className="mt-1">
-            <SidebarMenuButton asChild tooltip="New quote" className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground">
-              <Link href="/app/new?kind=quote">
-                <Plus />
-                <span>New quote</span>
-              </Link>
-            </SidebarMenuButton>
+            <SearchButton />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
@@ -195,5 +191,22 @@ function PlanCard({ billing, trialDays }) {
         <Link href="/app/billing">{trial ? "Choose a plan" : "Upgrade to Pro"}</Link>
       </Button>
     </div>
+  );
+}
+
+/** Looks like a search field; opens the ⌘K spotlight, which also creates quotes, invoices and more. */
+function SearchButton() {
+  const { open } = useSpotlight();
+  return (
+    <SidebarMenuButton
+      onClick={open}
+      tooltip="Search (⌘K)"
+      aria-keyshortcuts="Meta+K Control+K"
+      className="border bg-background text-muted-foreground shadow-none hover:text-foreground"
+    >
+      <Search />
+      <span className="flex-1">Search</span>
+      <ShortcutHint className="group-data-[collapsible=icon]:hidden" />
+    </SidebarMenuButton>
   );
 }

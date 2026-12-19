@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { Plus, Search, Users } from "lucide-react";
@@ -33,6 +34,19 @@ const TIER_STYLE = {
 export function Customers({ customers, dues }) {
   const [editing, setEditing] = useState(null);
   const [q, setQ] = useState("");
+  // Opened from search (?open=<id> or ?open=new): show that record's dialog, then tidy the URL.
+  const params = useSearchParams();
+  const router = useRouter();
+  const openId = params.get("open");
+  const [handled, setHandled] = useState(null);
+  if (openId !== handled) {
+    setHandled(openId);
+    const found = openId && (openId === "new" ? "new" : customers.find((x) => x.id === openId));
+    if (found) setEditing(found);
+  }
+  useEffect(() => {
+    if (openId) router.replace(window.location.pathname, { scroll: false });
+  }, [openId, router]);
   const list = customers.filter((c) => `${c.name} ${c.phone ?? ""}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <>

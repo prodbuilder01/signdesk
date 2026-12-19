@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
 import { ChevronDown, Eye, EyeOff, Frame, Package, Plus, Ruler, Search, SquareDashed, Timer, Zap } from "lucide-react";
 import { toast } from "sonner";
@@ -63,6 +64,19 @@ function detailOf(p) {
 export function RateCard({ products }) {
   const [editing, setEditing] = useState(null);
   const [q, setQ] = useState("");
+  // Opened from search (?open=<id> or ?open=new): show that record's dialog, then tidy the URL.
+  const params = useSearchParams();
+  const router = useRouter();
+  const openId = params.get("open");
+  const [handled, setHandled] = useState(null);
+  if (openId !== handled) {
+    setHandled(openId);
+    const found = openId && (openId === "new" ? { isNew: true, name: "" } : products.find((x) => x.id === openId));
+    if (found) setEditing(found);
+  }
+  useEffect(() => {
+    if (openId) router.replace(window.location.pathname, { scroll: false });
+  }, [openId, router]);
   const [cat, setCat] = useState("all");
   const [pending, start] = useTransition();
   const allCats = useMemo(() => [...new Set(products.map((p) => p.category))], [products]);
