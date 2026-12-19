@@ -6,7 +6,6 @@ import { Faq, FAQS } from "@/components/marketing/faq";
 import {
   DIM,
   INK,
-  Illo,
   IlloCard,
   MUTED,
   Mono,
@@ -300,11 +299,10 @@ export default function Home() {
           </Reveal>
           <Reveal delay={120} className="mt-10 overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212]">
             <div className="border-b border-white/[0.06] px-6 py-8 sm:px-16">
-              <Illo
-                name="example-banner"
-                ratio="12 / 7"
-                alt="A 10 by 4 ft banner with eyelets and dimension lines"
-                className="mx-auto max-w-[720px]"
+              <HairlineFigure
+                name="banner"
+                label="A 10 by 4 ft flex banner ruled into 40 square feet, with eyelets and dimension lines"
+                className="mx-auto max-w-[560px]"
               />
             </div>
             <div className="grid divide-y divide-white/[0.06] sm:grid-cols-2 sm:divide-x sm:divide-y-0">

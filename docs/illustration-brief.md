@@ -40,16 +40,16 @@ Dark mode: because there are only two colours, I'll swap them in code (grey → 
 
 | File | Size | What it shows | Accent |
 |---|---|---|---|
-| `example-banner.svg` | 1200 × 700 | A 10 × 4 ft banner standing on a frame, eyelets around the edge, dimension lines with arrow ends on width and height (no numbers — I add them in code) | The dimension lines |
+| ~~`example-banner.svg`~~ | | DONE as the live Hairline figure `public/hairline/banner.js` | |
 | ~~`share-phone.svg`~~ | | DONE as the live Hairline figure `public/hairline/upi.js` | |
 
 ## D. Pricing plans — 3 small
 
 | File | Size | What it shows | Accent |
 |---|---|---|---|
-| `plan-free.svg` | 400 × 300 | A single A-frame standee sign | The sign board |
-| `plan-pro.svg` | 400 × 300 | A small shopfront with a signboard above the shutter | The signboard |
-| `plan-business.svg` | 400 × 300 | Small 3-storey building with signs on two floors | The top sign |
+| ~~`plan-free.svg`~~ | | DONE as the live Hairline figure `public/hairline/aframe.js` | |
+| ~~`plan-pro.svg`~~ | | DONE as the live Hairline figure `public/hairline/rollup.js` | |
+| ~~`plan-business.svg`~~ | | DONE as the live Hairline figure `public/hairline/pylon.js` | |
 
 ## E. Closing and system pages — 3
 

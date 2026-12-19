@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { CheckDot, CrossIcon } from "./site";
-import { INK, Illo, MUTED, Mono, PillButton } from "./kit";
+import { INK, MUTED, Mono, PillButton } from "./kit";
+import { HairlineFigure } from "./hairline-figure";
 
 export const PLANS = [
   {
@@ -52,7 +53,11 @@ export const PLANS = [
 ];
 
 export function PlanCards() {
-  const art = { Free: "plan-free", Pro: "plan-pro", Business: "plan-business" };
+  const art = {
+    Free: ["aframe", "An A-frame pavement sign"],
+    Pro: ["rollup", "A roll-up banner stand"],
+    Business: ["pylon", "A pylon sign with a panel for each branch"],
+  };
   return (
     <div className="grid gap-3 lg:grid-cols-3">
       {PLANS.map((p) => (
@@ -64,12 +69,14 @@ export function PlanCards() {
           )}
         >
           <div className="border-b border-white/[0.06] px-10 pt-5 pb-3">
-            <Illo name={art[p.name]} ratio="4 / 3" className="mx-auto max-w-[200px]" />
+            <HairlineFigure name={art[p.name][0]} label={art[p.name][1]} className="mx-auto max-w-[240px]" />
           </div>
           <div className="flex flex-1 flex-col p-6">
             <div className="flex items-center justify-between">
               <h3 className={cn("text-[17px] font-medium tracking-[-0.01em]", INK)}>{p.name}</h3>
-              {p.highlighted && <Mono className="rounded-[4px] bg-[#002FFF] px-1.5 py-0.5 text-[11px] text-white">Most popular</Mono>}
+              {p.highlighted && (
+                <Mono className="rounded-[4px] bg-[#002FFF] px-1.5 py-0.5 text-[11px] text-white">Most popular</Mono>
+              )}
             </div>
             <p className={cn("mt-1 text-[13px]", MUTED)}>{p.tagline}</p>
             <div className="mt-6 flex items-baseline gap-1">

@@ -1,7 +1,8 @@
 import { MarketingShell, SITE_URL } from "@/components/marketing/site";
 import { PlanCards, ComparisonTable } from "@/components/marketing/pricing-data";
 import { Faq } from "@/components/marketing/faq";
-import { INK, Illo, MUTED, PillButton, SectionTitle } from "@/components/marketing/kit";
+import { INK, MUTED, PillButton, SectionTitle } from "@/components/marketing/kit";
+import { HairlineFigure } from "@/components/marketing/hairline-figure";
 import { cn } from "@/lib/utils";
 
 export const metadata = {
@@ -21,13 +22,17 @@ export default function PricingPage() {
   return (
     <MarketingShell>
       <section className="mx-auto max-w-[1120px] px-5 pt-16 pb-12 sm:pt-24">
-        <h1 className={cn("max-w-[680px] text-[36px] leading-[1.1] font-normal tracking-[-0.025em] sm:text-[52px]", INK)}>
+        <h1
+          className={cn("max-w-[680px] text-[36px] leading-[1.1] font-normal tracking-[-0.025em] sm:text-[52px]", INK)}
+        >
           Simple plans that pay for themselves on the first job.
         </h1>
         <p className={cn("mt-5 max-w-[520px] text-[15px] leading-6", MUTED)}>
           All prices in INR, plus 18% GST. Pay monthly, or yearly and get 2 months free. Cancel anytime.
         </p>
-        <p className="mt-5 font-mono text-[12px] text-[#8B8B8B]">14-day free trial of Pro · No card needed · Free rate-card setup for first 50 shops</p>
+        <p className="mt-5 font-mono text-[12px] text-[#8B8B8B]">
+          14-day free trial of Pro · No card needed · Free rate-card setup for first 50 shops
+        </p>
       </section>
 
       <section className="mx-auto max-w-[1120px] px-5 pb-28">
@@ -48,11 +53,18 @@ export default function PricingPage() {
 
       <section className="border-t border-white/[0.06]">
         <div className="mx-auto max-w-[1120px] px-5 pt-28 pb-10 text-center">
-          <h2 className={cn("text-[32px] leading-[1.1] font-normal tracking-[-0.025em] sm:text-[44px]", INK)}>Ready to quote faster?</h2>
+          <h2 className={cn("text-[32px] leading-[1.1] font-normal tracking-[-0.025em] sm:text-[44px]", INK)}>
+            Ready to quote faster?
+          </h2>
           <p className={cn("mt-4 text-[15px]", MUTED)}>Set up in minutes. Your first 14 days of Pro are on us.</p>
-          <PillButton href="/signup" size="lg" className="mt-8">Start free trial</PillButton>
-          <div className="mx-auto mt-16 max-w-[1000px]">
-            <Illo name="cta-storefront" ratio="16 / 7" alt="A row of shopfronts with signboards" />
+          <PillButton href="/signup" size="lg" className="mt-8">
+            Start free trial
+          </PillButton>
+          <div className="mx-auto mt-16 max-w-[640px]">
+            <HairlineFigure
+              name="shops"
+              label="A row of print shops with signboards; one rolls its shutter up and lights its sign"
+            />
           </div>
         </div>
       </section>
