@@ -1,6 +1,6 @@
 /**
- * Banner: the worked example, a 10 × 4 ft flex banner laid out on the floor,
- * ruled into its forty square feet, eyelets every two feet round the hem, and
+ * Banner: the worked example, a flex banner laid out on the floor,
+ * ruled into square feet, eyelets every two feet round the hem, and
  * dimension guides along two edges. At rest the flex lies in a soft wave. The
  * pointer is read on the ground: the cloth lifts in a bump under it, each node
  * on its own spring, falling off with distance, and the square foot under it is
@@ -86,7 +86,7 @@ function mount({ stage, svg, read }, value) {
 
 hairline({
   name: "banner",
-  means: "A 10 × 4 ft flex banner ruled into its forty square feet: the cloth lifts under the pointer.",
+  means: "A flex banner ruled into square feet: the cloth lifts under the pointer.",
   rules: [1, 3, 5, 6],
   range: [1.5, 2.5, 4],
   tour: [[130, 150], [230, 180], [290, 160], null],

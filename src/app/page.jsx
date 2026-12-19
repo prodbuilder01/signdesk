@@ -284,14 +284,14 @@ export default function Home() {
           <Reveal>
             <SectionTitle
               title="Same banner. Two customers. Two right prices."
-              sub="A 10 × 4 ft flex banner with eyelets on all sides. Pick the customer and PrintFlow applies their rate to the print and the eyelets, adds 18% GST and rounds the total."
+              sub="One flex banner with eyelets on all sides. Pick the customer and PrintFlow applies their rate to the print and the eyelets, adds 18% GST and rounds the total."
             />
           </Reveal>
           <Reveal delay={120} className="mt-10 overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212]">
             <div className="border-b border-white/[0.06] px-6 py-8 sm:px-16">
               <HairlineFigure
                 name="banner"
-                label="A 10 by 4 ft flex banner ruled into 40 square feet, with eyelets and dimension lines"
+                label="A flex banner ruled into square feet, with eyelets and dimension lines"
                 crop={[44, 50, 312, 200]}
                 className="mx-auto max-w-[1000px]"
               />
