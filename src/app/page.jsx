@@ -1,12 +1,11 @@
 import { Calculator, Quote } from "lucide-react";
 import { MarketingShell, SITE_URL } from "@/components/marketing/site";
-import { EXAMPLE, computeExample, inr } from "@/components/marketing/quote-mockup";
 import { PlanCards, ComparisonTable } from "@/components/marketing/pricing-data";
 import { Faq, FAQS } from "@/components/marketing/faq";
 import { DIM, INK, IlloCard, MUTED, Mono, Painting, PillButton, SectionTitle, Two } from "@/components/marketing/kit";
 import { HeroMockup } from "@/components/marketing/hero-mockup";
 import { HairlineFigure } from "@/components/marketing/hairline-figure";
-import { CountUp, HeroExpand, HorizontalGallery, Reveal, SlideText, Statement } from "@/components/marketing/motion";
+import { HeroExpand, HorizontalGallery, Reveal, SlideText, Statement } from "@/components/marketing/motion";
 import { cn } from "@/lib/utils";
 
 export const metadata = {
@@ -112,33 +111,35 @@ const appJsonLd = {
   ],
 };
 
+// The same job priced two ways, shown as the working, not as figures: every shop's sizes and rates differ.
+const TIERS = {
+  walkin: { name: "Walk-in customer", list: "Walk-in rates", rate: "walk-in rate" },
+  dealer: { name: "Dealer", list: "Dealer rates", rate: "dealer rate" },
+};
+
 function Breakdown({ tier }) {
-  const t = EXAMPLE[tier];
-  const r = computeExample(t.rate, t.eyelet);
+  const t = TIERS[tier];
   const rows = [
-    [`Flex print · ${r.area} sq ft × ₹${t.rate}`, inr(r.print)],
-    [`Eyelets · ${r.rft} running ft × ₹${t.eyelet}`, inr(r.eyelets)],
-    ["Subtotal", inr(r.subtotal)],
-    ["GST 18% (CGST 9% + SGST 9%)", inr(r.gst)],
+    ["Flex print", `area × ${t.rate}`],
+    ["Eyelets", `running ft × ${t.rate}`],
+    ["GST 18%", "CGST 9% + SGST 9%"],
   ];
   return (
     <div className="p-6">
       <div className="flex items-center justify-between">
-        <p className={cn("text-[15px] font-medium", INK)}>{tier === "dealer" ? "Dealer" : "Walk-in customer"}</p>
-        <Mono className="text-[#8FA3FF]">₹{t.rate}/sq ft</Mono>
+        <p className={cn("text-[15px] font-medium", INK)}>{t.name}</p>
+        <Mono className="text-[#8FA3FF]">{t.list}</Mono>
       </div>
       <dl className="mt-5 space-y-2.5 text-[13px]">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-3">
             <dt className={MUTED}>{k}</dt>
-            <dd className="font-mono text-[#D4D4D4] tabular-nums">{v}</dd>
+            <dd className="font-mono text-[#D4D4D4]">{v}</dd>
           </div>
         ))}
         <div className="flex items-baseline justify-between gap-3 border-t border-white/[0.08] pt-4">
-          <dt className={INK}>Total (rounded)</dt>
-          <dd className={cn("text-[28px] leading-none font-normal tracking-[-0.03em] tabular-nums", INK)}>
-            <CountUp value={r.total} />
-          </dd>
+          <dt className={INK}>Total</dt>
+          <dd className={cn("font-mono text-[13px]", INK)}>rounded to the rupee</dd>
         </div>
       </dl>
     </div>
@@ -302,8 +303,8 @@ export default function Home() {
             </div>
           </Reveal>
           <p className="mt-4 flex items-center gap-1.5 font-mono text-[12px] text-[#8B8B8B]">
-            <Calculator className="size-3.5" aria-hidden /> Illustrative rates. You set your own for every material,
-            machine, quality and price list.
+            <Calculator className="size-3.5" aria-hidden /> You set your own rates for every material, machine,
+            quality and price list.
           </p>
         </div>
       </section>
