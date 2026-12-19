@@ -41,7 +41,7 @@ Dark mode: because there are only two colours, I'll swap them in code (grey → 
 | File | Size | What it shows | Accent |
 |---|---|---|---|
 | `example-banner.svg` | 1200 × 700 | A 10 × 4 ft banner standing on a frame, eyelets around the edge, dimension lines with arrow ends on width and height (no numbers — I add them in code) | The dimension lines |
-| ~~`share-phone.svg`~~ | | DONE as the live Hairline figure `public/hairline/phone.js` | |
+| ~~`share-phone.svg`~~ | | DONE as the live Hairline figure `public/hairline/upi.js` | |
 
 ## D. Pricing plans — 3 small
 
@@ -55,7 +55,7 @@ Dark mode: because there are only two colours, I'll swap them in code (grey → 
 
 | File | Size | What it shows | Accent |
 |---|---|---|---|
-| `cta-storefront.svg` | 1600 × 700 | Row of three shopfronts, the middle one with a blank, lit signboard | The middle signboard |
+| ~~`cta-storefront.svg`~~ | | DONE as the live Hairline figure `public/hairline/shops.js` | |
 | `empty-404.svg` | 600 × 450 | A loose banner fallen off its frame, one eyelet torn | The torn corner |
 | `empty-error.svg` | 600 × 450 | An unplugged power cable lying next to an LED sign box | The plug |
 

@@ -280,7 +280,10 @@ export default function Home() {
               />
             </Reveal>
             <Reveal from="right" delay={120} className="rounded-[14px] border border-white/[0.08] bg-[#121212] p-8">
-              <HairlineFigure name="phone" label="A phone on the counter, its chat lifted off the screen: the payment link with its UPI code floats highest" />
+              <HairlineFigure
+                name="upi"
+                label="A UPI QR code stand on a shop counter, with a scan line reading the code"
+              />
             </Reveal>
           </div>
         </div>
@@ -372,8 +375,11 @@ export default function Home() {
               See pricing
             </PillButton>
           </Reveal>
-          <Reveal delay={300} className="mx-auto mt-16 max-w-[1000px]">
-            <Illo name="cta-storefront" ratio="16 / 7" alt="A row of shopfronts with signboards" />
+          <Reveal delay={300} className="mx-auto mt-16 max-w-[640px]">
+            <HairlineFigure
+              name="shops"
+              label="A row of print shops with signboards; one rolls its shutter up and lights its sign"
+            />
           </Reveal>
         </div>
       </section>
