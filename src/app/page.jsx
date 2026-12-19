@@ -16,6 +16,7 @@ import {
   Two,
 } from "@/components/marketing/kit";
 import { HeroMockup } from "@/components/marketing/hero-mockup";
+import { HairlineFigure } from "@/components/marketing/hairline-figure";
 import { CountUp, HeroExpand, HorizontalGallery, Reveal, SlideText, Statement } from "@/components/marketing/motion";
 import { cn } from "@/lib/utils";
 
@@ -279,7 +280,7 @@ export default function Home() {
               />
             </Reveal>
             <Reveal from="right" delay={120} className="rounded-[14px] border border-white/[0.08] bg-[#121212] p-8">
-              <Illo name="share-phone" alt="A phone sharing a quote link in a chat" />
+              <HairlineFigure name="phone" label="A phone on the counter, its chat lifted off the screen: the payment link with its UPI code floats highest" />
             </Reveal>
           </div>
         </div>

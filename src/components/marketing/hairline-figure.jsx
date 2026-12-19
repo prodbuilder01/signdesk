@@ -46,11 +46,10 @@ const THEME = {
 
 export function HairlineFigure({ name, label, className }) {
   const stage = useRef(null);
-  const readout = useRef(null);
 
   useEffect(() => {
     let alive = true;
-    let handle;
+    let handle, io, tour;
     const el = stage.current;
     load(name).then((fig) => {
       if (!alive || !el) return;
@@ -58,20 +57,30 @@ export function HairlineFigure({ name, label, className }) {
       HL.inject(document);
       el.setAttribute("data-hairline", fig.name);
       const svg = HL.mk("svg", { viewBox: "0 0 400 320", "aria-hidden": "true" }, el);
-      const read = {
-        text: "rest",
-        get textContent() {
-          return this.text;
-        },
-        set textContent(v) {
-          this.text = v == null ? "" : String(v);
-          if (readout.current) readout.current.textContent = this.text;
-        },
-      };
+      // figures name what is under the pointer here; the site doesn't show it
+      const read = { textContent: "rest" };
       handle = fig.mount({ stage: el, svg, read }, fig.range[1]);
+
+      // Touch screens can't hover: while the figure is on screen, an unseen pointer walks
+      // its tour on a loop, and a finger still takes over when it touches the figure.
+      if (window.matchMedia("(hover: none)").matches) {
+        io = new IntersectionObserver(
+          ([e]) => {
+            if (e.isIntersecting && !tour) tour = HL.tour(el, fig.tour || HL.LAP);
+            else if (!e.isIntersecting && tour) {
+              tour.stop();
+              tour = null;
+            }
+          },
+          { threshold: 0.6 },
+        );
+        io.observe(el);
+      }
     });
     return () => {
       alive = false;
+      io?.disconnect();
+      tour?.stop();
       handle?.destroy();
       el?.querySelector("svg")?.remove();
     };
@@ -87,13 +96,6 @@ export function HairlineFigure({ name, label, className }) {
         className="relative w-full"
         style={{ aspectRatio: "5 / 4", ...THEME }}
       />
-      <span
-        ref={readout}
-        aria-hidden
-        className="pointer-events-none absolute top-0 right-0 font-mono text-[11px] text-[#8B8B8B] tabular-nums"
-      >
-        rest
-      </span>
     </div>
   );
 }

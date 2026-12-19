@@ -41,7 +41,7 @@ Dark mode: because there are only two colours, I'll swap them in code (grey → 
 | File | Size | What it shows | Accent |
 |---|---|---|---|
 | `example-banner.svg` | 1200 × 700 | A 10 × 4 ft banner standing on a frame, eyelets around the edge, dimension lines with arrow ends on width and height (no numbers — I add them in code) | The dimension lines |
-| `share-phone.svg` | 800 × 600 | Phone lying at an angle with one chat bubble lifting off the screen, a paper invoice behind it | The chat bubble |
+| ~~`share-phone.svg`~~ | | DONE as the live Hairline figure `public/hairline/phone.js` | |
 
 ## D. Pricing plans — 3 small
 
